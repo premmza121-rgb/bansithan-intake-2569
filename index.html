@@ -33,7 +33,7 @@
         <div>
           <h1 class="text-xl md:text-2xl font-bold">ระบบรับสมัครนักเรียนพิเศษ &amp; แผนที่แยกเฉพาะ 5 หมู่บ้าน (PRO)</h1>
           <div class="flex flex-wrap items-center gap-2 mt-1.5">
-            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-0.5 rounded-full">PRO v3.0</span>
+            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-0.5 rounded-full">PRO v3.2</span>
             <span id="sync-badge" class="bg-slate-600/80 text-white text-xs font-semibold px-3 py-0.5 rounded-full">กำลังเชื่อมต่อ...</span>
             <button type="button" onclick="toggleAdminPin()" id="pin-badge" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-0.5 rounded-full">🔒 โหมดทั่วไป</button>
           </div>
@@ -80,6 +80,7 @@
             <button type="button" onclick="setMapLayer('sat')" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-white">🛰️ ดาวเทียม</button>
             <button type="button" onclick="setMapLayer('osm')" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-200 text-slate-800">🗺️ ถนน/ซอย</button>
             <button type="button" onclick="setCurrentVillageCenter()" class="px-3 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white">🎯 ตั้งจุดศูนย์กลาง</button>
+            <button type="button" onclick="resetVillagesToPreset()" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-800 text-white">♻️ รีเซ็ตพิกัดล่าสุด</button>
             <button type="button" id="village-pin-btn" onclick="toggleVillagePin()" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white">+ ปักหมุดหลังคา</button>
             <button type="button" onclick="printVillageMap()" class="px-4 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow">🖨️ พิมพ์แผนที่หมู่บ้านนี้ (A4)</button>
           </div>
@@ -92,8 +93,8 @@
             </label>
             <label class="flex items-center gap-1">
               <span>รัศมีเขต:</span>
-              <input type="range" id="radius-slider" min="250" max="1200" step="50" value="550" oninput="updateRadiusPreview(this.value)" onchange="saveVillageRadius(this.value)" class="w-28" />
-              <b id="radius-label">550 ม.</b>
+              <input type="range" id="radius-slider" min="250" max="1200" step="50" value="600" oninput="updateRadiusPreview(this.value)" onchange="saveVillageRadius(this.value)" class="w-28" />
+              <b id="radius-label">600 ม.</b>
             </label>
           </div>
           <div class="flex flex-wrap gap-1.5 font-semibold">
@@ -294,14 +295,19 @@
     function toggleAdminPin() { if (adminUnlocked) { adminUnlocked = false; document.getElementById("pin-badge").textContent = "🔒 โหมดทั่วไป"; } else requireAdmin(); }
 
     const DEFAULT_VILLAGES = [
-      { name: "บ้านสีถาน", center: [16.2450, 103.6810], zoom: 16, radius: 550 },
-      { name: "บ้านโคกศรี", center: [16.2495, 103.6865], zoom: 16, radius: 550 },
+      { name: "บ้านสีถาน", center: [16.251644, 103.679654], zoom: 16, radius: 600 },
+      { name: "บ้านโคกศรี", center: [16.311069, 103.685149], zoom: 16, radius: 600 },
       { name: "บ้านดอนหวาย", center: [16.2390, 103.6750], zoom: 16, radius: 550 },
       { name: "บ้านโนนเมือง", center: [16.2520, 103.6725], zoom: 16, radius: 550 },
       { name: "บ้านแวง", center: [16.2335, 103.6895], zoom: 16, radius: 550 }
     ];
-    let villages = JSON.parse(localStorage.getItem("bansithan_villages_v2") || "null") || DEFAULT_VILLAGES;
-    const normalizeVillage = v => v === "บ้านโคกสี" ? "บ้านโคกศรี" : (v || "บ้านสีถาน");
+    let villages = JSON.parse(localStorage.getItem("bansithan_villages_v2") || "null") || DEFAULT_VILLAGES.map(v => ({ ...v, center: [...v.center] }));
+    const normalizeVillage = v => {
+      const s = String(v || "").trim();
+      if (s === "บ้านศรีฐาน" || s === "สีถาน") return "บ้านสีถาน";
+      if (s === "บ้านโคกสี" || s === "โคกศรี") return "บ้านโคกศรี";
+      return s || "บ้านสีถาน";
+    };
 
     const DEFAULT_TEACHERS = [
       "ณัฐชานันท์ กมลตรี (admin)", "น.ส. กนกพร บุญผาเทพ (teacher4)", "น.ส. ชัญญญานุช โพธิ์สุด (teacher8)",
@@ -421,7 +427,7 @@
     }
 
     function applyVillageBounds(vInfo) {
-      const r = Number(vInfo.radius || 550);
+      const r = Number(vInfo.radius || 600);
       const pad = (r * 1.15) / 111320;
       const lngPad = (r * 1.15) / (111320 * Math.cos(vInfo.center[0] * Math.PI / 180));
       const bounds = L.latLngBounds([vInfo.center[0]-pad, vInfo.center[1]-lngPad], [vInfo.center[0]+pad, vInfo.center[1]+lngPad]);
@@ -460,7 +466,16 @@
       btn.textContent = villagePinMode ? "กำลังจิ้มหลังคา (กดปิด)" : "+ ปักหมุดหลังคา";
       btn.className = villagePinMode ? "px-3.5 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white" : "px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white";
     }
-    function selectVillageMap(name) { activeVillageName = name; document.getElementById("zone-filter").value = "ALL"; initVillageMap(); applyVillageBounds(villages.find(x => x.name === name) || villages[0]); renderVillageView(); }
+    function selectVillageMap(name) {
+      activeVillageName = normalizeVillage(name);
+      document.getElementById("zone-filter").value = "ALL";
+      initVillageMap();
+      const vInfo = villages.find(x => x.name === activeVillageName) || villages[0];
+      vMap.setView(vInfo.center, vInfo.zoom || 16);
+      applyVillageBounds(vInfo);
+      setTimeout(() => vMap.invalidateSize(), 60);
+      renderVillageView();
+    }
     function updateRadiusPreview(val) { document.getElementById("radius-label").textContent = `${val} ม.`; const v = villages.find(x => x.name === activeVillageName); if (v) v.radius = Number(val); renderVillageView(false); }
     async function saveVillageRadius(val) { const v = villages.find(x => x.name === activeVillageName); if (!v) return; v.radius = Number(val); localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages)); if (isOnline && db) await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true }); applyVillageBounds(v); }
     async function setCurrentVillageCenter() {
@@ -468,14 +483,28 @@
       const c = vMap.getCenter();
       villages = villages.map(v => v.name === activeVillageName ? { ...v, center: [+c.lat.toFixed(6), +c.lng.toFixed(6)] } : v);
       localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages));
+      localStorage.setItem("bansithan_centers_locked_v1", "1");
       if (isOnline && db) await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true });
       applyVillageBounds(villages.find(x => x.name === activeVillageName)); renderVillageView();
       showToast(`ตั้งจุดศูนย์กลาง ${activeVillageName} แล้ว ✓`, "bg-indigo-600");
     }
+    async function resetVillagesToPreset() {
+      if (!requireAdmin()) return;
+      if (!confirm("ยืนยันรีเซ็ตพิกัดทั้ง 5 หมู่บ้านตามค่าล่าสุด (บ้านสีถาน / บ้านโคกศรี)?")) return;
+      villages = DEFAULT_VILLAGES.map(v => ({ ...v, center: [...v.center] }));
+      localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages));
+      localStorage.setItem("bansithan_centers_locked_v1", "1");
+      if (isOnline && db) await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true });
+      const vInfo = villages.find(x => x.name === activeVillageName) || villages[0];
+      if (vMap) { vMap.setView(vInfo.center, vInfo.zoom || 16); applyVillageBounds(vInfo); vMap.invalidateSize(); }
+      renderVillageView();
+      showToast("รีเซ็ตพิกัดหมู่บ้านตามค่าล่าสุดแล้ว ✓", "bg-emerald-600");
+    }
 
     function getVillageItems(name) {
-      const fromCases = cases.filter(c => normalizeVillage(c.village) === name && c.lat && c.lng).map(c => ({ id: c.id, zone: c.zone || "เคสจากระบบ", name: c.name, school: c.school || c.note || "-", teacher: c.teacher || "-", grade: ["A","B","C"].includes(c.grade) ? c.grade : "UNVISITED", lat: +c.lat, lng: +c.lng, isPin: false }));
-      const fromPins = villagePins.filter(p => normalizeVillage(p.village) === name).map(p => ({ id: p.id, zone: p.zone || "ไม่ระบุโซน", name: p.name, school: p.school || "-", teacher: p.teacher || "-", grade: ["A","B","C"].includes(p.grade) ? p.grade : "UNVISITED", lat: +p.lat, lng: +p.lng, isPin: true }));
+      const target = normalizeVillage(name);
+      const fromCases = cases.filter(c => normalizeVillage(c.village) === target && c.lat && c.lng).map(c => ({ id: c.id, zone: c.zone || "เคสจากระบบ", name: c.name, school: c.school || c.note || "-", teacher: c.teacher || "-", grade: ["A","B","C"].includes(c.grade) ? c.grade : "UNVISITED", lat: +c.lat, lng: +c.lng, isPin: false }));
+      const fromPins = villagePins.filter(p => normalizeVillage(p.village) === target).map(p => ({ id: p.id, zone: p.zone || "ไม่ระบุโซน", name: p.name, school: p.school || "-", teacher: p.teacher || "-", grade: ["A","B","C"].includes(p.grade) ? p.grade : "UNVISITED", lat: +p.lat, lng: +p.lng, isPin: true }));
       return [...fromPins, ...fromCases];
     }
 
@@ -496,7 +525,7 @@
     function renderVillageView(updateZoneDropdown = true) {
       document.getElementById("village-selector-bar").innerHTML = villages.map(v => `<button type="button" onclick="selectVillageMap('${escapeHtml(v.name)}')" class="px-3.5 py-2 rounded-xl text-sm font-bold border ${v.name === activeVillageName ? "bg-[#1e3a8a] text-white border-[#1e3a8a]" : "bg-slate-50 text-slate-700 border-slate-300"}">${escapeHtml(v.name)} (${getVillageItems(v.name).length})</button>`).join("");
       const vInfo = villages.find(x => x.name === activeVillageName) || villages[0];
-      const radius = Number(vInfo.radius || 550);
+      const radius = Number(vInfo.radius || 600);
       document.getElementById("radius-slider").value = radius; document.getElementById("radius-label").textContent = `${radius} ม.`;
       const allItems = getVillageItems(activeVillageName);
       if (updateZoneDropdown) {
@@ -506,7 +535,9 @@
         if (zones.includes(curZ)) zSel.value = curZ;
       }
       const selectedZone = document.getElementById("zone-filter").value || "ALL";
-      const items = selectedZone === "ALL" ? allItems : allItems.filter(i => i.zone === selectedZone);
+      const zoneItems = selectedZone === "ALL" ? allItems : allItems.filter(i => i.zone === selectedZone);
+      const showMask = document.getElementById("mask-toggle").checked;
+      const items = showMask && vMap ? zoneItems.filter(it => vMap.distance([it.lat, it.lng], vInfo.center) <= radius) : zoneItems;
       const cA = items.filter(x => x.grade === "A").length, cB = items.filter(x => x.grade === "B").length, cC = items.filter(x => x.grade === "C").length, cU = items.filter(x => x.grade === "UNVISITED").length;
       document.getElementById("print-title").textContent = `แผนที่สำรวจนักเรียนเฉพาะ ${activeVillageName}${selectedZone !== "ALL" ? ` (${selectedZone})` : ""}`;
       document.getElementById("print-stats").textContent = `รวม ${items.length} จุด | A: ${cA} | B: ${cB} | C: ${cC} | รอสำรวจ: ${cU}`;
@@ -515,7 +546,7 @@
 
       if (vMaskLayer) {
         vMaskLayer.clearLayers();
-        if (document.getElementById("mask-toggle").checked) {
+        if (showMask) {
           L.polygon(buildMaskRing(vInfo.center, radius), { color: "#1e3a8a", weight: 3, fillColor: "#ffffff", fillOpacity: 0.98, interactive: false }).addTo(vMaskLayer);
         }
         L.circle(vInfo.center, { radius, color: "#1e3a8a", weight: 2.5, dashArray: "6,6", fill: false, interactive: false }).addTo(vMaskLayer);
@@ -525,11 +556,11 @@
         const colMap = { A: "#16a34a", B: "#2563eb", C: "#d97706", UNVISITED: "#64748b" };
         items.forEach((it, idx) => {
           const icon = L.divIcon({ html: `<div style="width:26px;height:26px;border-radius:50%;background:${colMap[it.grade]||"#64748b"};color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">${idx+1}</div>`, iconSize: [26,26], iconAnchor: [13,13] });
-          L.marker([it.lat, it.lng], { icon }).bindPopup(`<b>${idx+1}. ${escapeHtml(it.name)}</b><br>โซน/ซอย: ${escapeHtml(it.zone)}<br>เกรด: ${escapeHtml(it.grade)}`).addTo(vLayerGroup);
+          L.marker([it.lat, it.lng], { icon, zIndexOffset: 500 }).bindPopup(`<b>${idx+1}. ${escapeHtml(it.name)}</b><br>โซน/ซอย: ${escapeHtml(it.zone)}<br>เกรด: ${escapeHtml(it.grade)}`).addTo(vLayerGroup);
         });
       }
       document.getElementById("village-table-body").innerHTML = items.length === 0
-        ? `<tr><td colspan="7" class="p-4 text-center text-slate-400">ยังไม่มีหมุดใน ${escapeHtml(activeVillageName)} กด "+ ปักหมุดหลังคา" แล้วจิ้มลงบนแผนที่ได้เลยครับ</td></tr>`
+        ? `<tr><td colspan="7" class="p-4 text-center text-slate-400">ยังไม่มีหมุดในกรอบของ ${escapeHtml(activeVillageName)} กด "+ ปักหมุดหลังคา" แล้วจิ้มลงบนแผนที่ได้เลยครับ</td></tr>`
         : items.map((it, idx) => `<tr class="border-b"><td class="p-2 border text-center font-bold">${idx+1}</td><td class="p-2 border font-semibold text-blue-900">${escapeHtml(it.zone)}</td><td class="p-2 border font-semibold">${escapeHtml(it.name)}</td><td class="p-2 border text-slate-600">${escapeHtml(it.school)}</td><td class="p-2 border">${escapeHtml(it.teacher)}</td><td class="p-2 border text-center font-bold">${it.grade==="UNVISITED"?"รอสำรวจ":it.grade}</td><td class="p-2 border text-center no-print">${it.isPin ? `<select onchange="setPinGrade('${it.id}', this.value)" class="border rounded px-1 py-0.5 text-xs mr-1"><option value="UNVISITED" ${it.grade==="UNVISITED"?"selected":""}>รอสำรวจ</option><option value="A" ${it.grade==="A"?"selected":""}>A</option><option value="B" ${it.grade==="B"?"selected":""}>B</option><option value="C" ${it.grade==="C"?"selected":""}>C</option></select><button onclick="deletePin('${it.id}')" class="bg-rose-100 text-rose-800 text-xs px-1.5 py-0.5 rounded">ลบ</button>` : `<span class="text-slate-400 text-[11px]">เคสหลัก</span>`}</td></tr>`).join("");
     }
 
@@ -566,7 +597,7 @@
     async function saveAttendance(e) {
       e.preventDefault();
       const now = new Date();
-      const rec = { teacher: document.getElementById("att-teacher").value, type: document.getElementById("att-type").value, area: document.getElementById("att-area").value, lat: document.getElementById("att-lat").value.trim(), lng: document.getElementById("att-lng").value.trim(), note: document.getElementById("att-note").value.trim(), timeText: now.toLocaleString("th-TH"), dateKey: now.toISOString().slice(0, 10), timestamp: Date.now() };
+      const rec = { teacher: document.getElementById("att-teacher").value, type: document.getElementById("att-type").value, area: normalizeVillage(document.getElementById("att-area").value), lat: document.getElementById("att-lat").value.trim(), lng: document.getElementById("att-lng").value.trim(), note: document.getElementById("att-note").value.trim(), timeText: now.toLocaleString("th-TH"), dateKey: now.toISOString().slice(0, 10), timestamp: Date.now() };
       const id = "att_" + Date.now();
       if (isOnline && db) await db.collection(COL_ATT).doc(id).set(rec);
       else { attendanceLogs.unshift({ id, ...rec }); localStorage.setItem("bansithan_attendance_v1", JSON.stringify(attendanceLogs)); syncQueue.push({ col: COL_ATT, docId: id, data: rec }); localStorage.setItem("bansithan_sync_queue_v1", JSON.stringify(syncQueue)); renderAttendance(); renderDirectorReport(); }
