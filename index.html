@@ -3,29 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบบริหารและติดตามการรับสมัครนักเรียนพิเศษ (PRO)</title>
+  <title>ระบบรับสมัครนักเรียนพิเศษ &amp; แผนที่แยกเฉพาะหมู่บ้าน (PRO)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
     body { font-family: 'Sarabun', sans-serif; background-color: #f1f5f9; color: #0f172a; }
-    #village-map { width: 100%; height: 460px; border-radius: 12px; border: 1px solid #cbd5e1; z-index: 1; }
-    @page { size: A4 portrait; margin: 8mm; }
+    #village-map { width: 100%; height: 480px; border-radius: 12px; border: 2px solid #1e3a8a; z-index: 1; background: #fff; }
+    @page { size: A4 landscape; margin: 8mm; }
     @media print {
       .no-print { display: none !important; }
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
       main { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
       section.hidden { display: none !important; }
-      .print-sheet { border: 1.5px solid #1e293b !important; box-shadow: none !important; padding: 12px !important; }
-      #slip-content {
-        max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 8px 12px !important;
-        border: 1.5px solid #1e293b !important; border-radius: 6px !important; box-shadow: none !important;
-        font-size: 11px !important; line-height: 1.25 !important; break-inside: avoid !important;
-      }
+      .print-sheet { border: 1.5px solid #0f172a !important; border-radius: 8px !important; padding: 10px !important; box-shadow: none !important; background: #fff !important; }
+      #village-map { height: 390px !important; border: 1.5px solid #0f172a !important; }
       #slip-content table td.slip-row-cell { height: 28px !important; }
     }
   </style>
@@ -33,345 +28,258 @@
 <body class="min-h-screen">
 
   <header class="bg-gradient-to-r from-[#0f2b5c] to-[#1e3a8a] text-white shadow-lg no-print">
-    <div class="max-w-7xl mx-auto px-4 py-5">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h1 class="text-2xl md:text-3xl font-bold leading-tight">ระบบรับสมัครนักเรียนพิเศษ (PRO · 5 หมู่บ้าน)</h1>
-          <div class="flex flex-wrap items-center gap-2 mt-2">
-            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-1 rounded-full">PRO v2.1</span>
-            <span id="sync-badge" class="bg-slate-600/80 text-white text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span> กำลังเชื่อมต่อ Firebase...
-            </span>
-            <button type="button" onclick="toggleAdminPin()" id="pin-badge" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1 rounded-full">🔒 โหมดทั่วไป (กดปลดล็อกแก้/ลบ)</button>
+          <h1 class="text-xl md:text-2xl font-bold">ระบบรับสมัครนักเรียนพิเศษ &amp; แผนที่แยกเฉพาะ 5 หมู่บ้าน (PRO)</h1>
+          <div class="flex flex-wrap items-center gap-2 mt-1.5">
+            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-0.5 rounded-full">PRO v3.0</span>
+            <span id="sync-badge" class="bg-slate-600/80 text-white text-xs font-semibold px-3 py-0.5 rounded-full">กำลังเชื่อมต่อ...</span>
+            <button type="button" onclick="toggleAdminPin()" id="pin-badge" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-0.5 rounded-full">🔒 โหมดทั่วไป</button>
           </div>
-          <p class="text-blue-100 text-sm mt-2">โรงเรียนประชานิยมปณิธานพัฒน์ | ศูนย์กลาง: บ้านเลขที่ 96 หมู่ 15 บ้านสีถาน ต.ดงลิง อ.กมลาไสย จ.กาฬสินธุ์</p>
+          <p class="text-blue-100 text-xs mt-1.5">โรงเรียนประชานิยมปณิธานพัฒน์ | ศูนย์กลาง: บ้านเลขที่ 96 หมู่ 15 บ้านสีถาน ต.ดงลิง อ.กมลาไสย จ.กาฬสินธุ์</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="copyDirectorBrief()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow">📋 คัดลอกสรุปส่ง LINE</button>
-          <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow">ส่งออก CSV</button>
-          <button onclick="exportJSON()" class="bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow">สำรอง JSON</button>
-          <label class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow cursor-pointer">
+          <button onclick="copyDirectorBrief()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow">📋 คัดลอกสรุปส่ง LINE</button>
+          <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow">ส่งออก CSV</button>
+          <button onclick="exportJSON()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow">สำรอง JSON</button>
+          <label class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow cursor-pointer">
             นำเข้า JSON <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
           </label>
-          <button onclick="printDirectorReport()" class="bg-white hover:bg-slate-100 text-slate-800 text-sm font-semibold px-4 py-2 rounded-lg shadow">🖨️ พิมพ์รายงาน ผอ.</button>
         </div>
       </div>
     </div>
   </header>
 
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm no-print"></div>
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-xl shadow-xl text-white font-semibold text-sm no-print"></div>
 
   <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print shadow-sm">
     <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-2 py-2.5">
-      <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-[#1e3a8a] text-white">แดชบอร์ดภาพรวม</button>
-      <button onclick="switchTab('director')" id="btn-director" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400">📊 สรุปประจำวัน ผอ.</button>
-      <button onclick="switchTab('villages')" id="btn-villages" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700">🗺️ แยกหมู่บ้าน &amp; แผนที่</button>
-      <button onclick="switchTab('cases')" id="btn-cases" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">1. ทะเบียนส่งต่อเคส</button>
-      <button onclick="switchTab('calendar')" id="btn-calendar" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">2. ปฏิทิน 27 วัน</button>
-      <button onclick="switchTab('teachers')" id="btn-teachers" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">3. สรุปผลงานรายครู</button>
-      <button onclick="switchTab('slip')" id="btn-slip" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">4. ใบนำส่งงาน</button>
-      <button onclick="switchTab('attendance')" id="btn-attendance" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">5. ลงชื่อ GPS</button>
+      <button onclick="switchTab('villages')" id="btn-villages" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">🗺️ แผนที่แยกหมู่บ้าน (พิมพ์ A4)</button>
+      <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">แดชบอร์ดภาพรวม</button>
+      <button onclick="switchTab('director')" id="btn-director" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 text-slate-950">📊 สรุปประจำวัน ผอ.</button>
+      <button onclick="switchTab('cases')" id="btn-cases" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">1. ทะเบียนส่งต่อเคส</button>
+      <button onclick="switchTab('calendar')" id="btn-calendar" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">2. ปฏิทิน 27 วัน</button>
+      <button onclick="switchTab('teachers')" id="btn-teachers" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">3. สรุปผลงานรายครู</button>
+      <button onclick="switchTab('slip')" id="btn-slip" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">4. ใบนำส่งงาน</button>
+      <button onclick="switchTab('attendance')" id="btn-attendance" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">5. ลงชื่อ GPS</button>
     </div>
   </nav>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <!-- DASHBOARD -->
-    <section id="tab-dashboard" class="space-y-6">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-blue-700">
-          <div class="text-sm font-semibold text-slate-600">1. คัดกรองข้อมูล</div>
-          <div id="stat-total" class="text-4xl font-bold text-slate-900 mt-2">0</div>
-          <div class="text-xs text-slate-500 mt-1">เคสทั้งหมดในระบบ</div>
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- TAB: ISOLATED VILLAGE MAP (DEFAULT) -->
+    <section id="tab-villages" class="space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3 no-print">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-slate-500 mb-1.5">เลือกหมู่บ้าน (แสดงและพิมพ์เฉพาะหมู่บ้านที่เลือกเท่านั้น ไม่ปนหมู่บ้านอื่น):</div>
+            <div id="village-selector-bar" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="setMapLayer('sat')" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-white">🛰️ ดาวเทียม</button>
+            <button type="button" onclick="setMapLayer('osm')" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-200 text-slate-800">🗺️ ถนน/ซอย</button>
+            <button type="button" onclick="setCurrentVillageCenter()" class="px-3 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white">🎯 ตั้งจุดศูนย์กลาง</button>
+            <button type="button" id="village-pin-btn" onclick="toggleVillagePin()" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white">+ ปักหมุดหลังคา</button>
+            <button type="button" onclick="printVillageMap()" class="px-4 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow">🖨️ พิมพ์แผนที่หมู่บ้านนี้ (A4)</button>
+          </div>
         </div>
-        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-amber-500">
-          <div class="text-sm font-semibold text-slate-600">2. คัดเกรดความสนใจ</div>
-          <div id="stat-graded" class="text-4xl font-bold text-amber-600 mt-2">0</div>
-          <div id="stat-grades-detail" class="text-xs text-slate-600 mt-1">กลุ่ม A: 0 | B: 0 | C: 0</div>
-        </div>
-        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-emerald-600">
-          <div class="text-sm font-semibold text-slate-600">3. สมัครเรียบร้อย</div>
-          <div id="stat-enrolled" class="text-4xl font-bold text-emerald-700 mt-2">0</div>
-          <div class="text-xs text-slate-500 mt-1">พร้อมเปิดเรียน 15 ม.ค. 2570</div>
-        </div>
-        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-indigo-600">
-          <div class="text-sm font-semibold text-slate-600">แยก 5 หมู่บ้าน</div>
-          <div id="stat-villages" class="text-xs font-bold text-slate-800 mt-3 leading-relaxed"></div>
-          <div id="stat-queue" class="text-xs text-amber-700 mt-1">คิวรอซิงก์: 0 รายการ</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" id="mask-toggle" checked onchange="renderVillageView()" />
+              <span>ซ่อนหมู่บ้านอื่น (แสดงกรอบขาวเฉพาะเขตหมู่บ้านนี้)</span>
+            </label>
+            <label class="flex items-center gap-1">
+              <span>รัศมีเขต:</span>
+              <input type="range" id="radius-slider" min="250" max="1200" step="50" value="550" oninput="updateRadiusPreview(this.value)" onchange="saveVillageRadius(this.value)" class="w-28" />
+              <b id="radius-label">550 ม.</b>
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-1.5 font-semibold">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">● A พร้อมสมัคร</span>
+            <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">● B รอตัดสินใจ</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">● C ยังไม่พร้อม</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">● รอสำรวจ</span>
+          </div>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-        <h2 class="text-lg font-bold text-slate-800 mb-3">เคสล่าสุดในระบบ</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-800 text-white">
-                <th class="p-3">รหัส</th><th class="p-3">ชื่อ-สกุล</th><th class="p-3">ชั้น/ร.ร.เดิม</th>
-                <th class="p-3">หมู่บ้าน</th><th class="p-3 text-center">เกรด</th><th class="p-3">สถานะ</th><th class="p-3">ครูผู้รับผิดชอบ</th>
-              </tr>
-            </thead>
-            <tbody id="dashboard-recent-body"></tbody>
-          </table>
+      <div class="print-sheet bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-2 border-slate-800 pb-2 gap-2">
+          <div>
+            <h2 id="print-title" class="text-xl font-bold text-slate-900">แผนที่สำรวจนักเรียนเฉพาะ บ้านสีถาน</h2>
+            <p class="text-xs text-slate-600">โครงการรับสมัครนักเรียนพิเศษ โรงเรียนประชานิยมปณิธานพัฒน์ | แสดงเฉพาะเขตหมู่บ้านที่เลือก ไม่รวมหมู่บ้านอื่น</p>
+          </div>
+          <div class="text-right text-xs text-slate-700">
+            <div id="print-stats" class="font-bold text-slate-900">รวม 0 จุด | A: 0 | B: 0 | C: 0 | รอสำรวจ: 0</div>
+            <div id="print-date"></div>
+          </div>
         </div>
+
+        <div id="village-map"></div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <h3 id="village-table-title" class="text-sm font-bold text-slate-800">รายการหมุดและแบ่งโซน/ซอย</h3>
+            <select id="zone-filter" onchange="renderVillageView()" class="no-print border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white">
+              <option value="ALL">แสดงทุกโซน/ซอย</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse border border-slate-300">
+              <thead>
+                <tr class="bg-slate-800 text-white">
+                  <th class="p-2 border border-slate-300 w-10 text-center">ที่</th>
+                  <th class="p-2 border border-slate-300">โซน / ซอย</th>
+                  <th class="p-2 border border-slate-300">ชื่อนักเรียน / จุดสังเกตหลังคา</th>
+                  <th class="p-2 border border-slate-300">ชั้น / หมายเหตุ</th>
+                  <th class="p-2 border border-slate-300">ครูผู้รับผิดชอบ</th>
+                  <th class="p-2 border border-slate-300 text-center w-16">เกรด</th>
+                  <th class="p-2 border border-slate-300 text-center w-24 no-print">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="village-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 pt-3 text-center text-xs text-slate-800">
+          <div><p class="font-semibold mb-6">ผู้จัดทำแผนที่และรายงาน</p><p>(นายเปรม เยาวไชย)</p></div>
+          <div><p class="font-semibold mb-6">ตรวจเยี่ยมและรับทราบ</p><p>(นายปณิธาน กมลเศษ)</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="hidden space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-blue-700"><div class="text-sm font-semibold text-slate-600">1. คัดกรองข้อมูล</div><div id="stat-total" class="text-4xl font-bold mt-2">0</div></div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-amber-500"><div class="text-sm font-semibold text-slate-600">2. คัดเกรดแล้ว</div><div id="stat-graded" class="text-4xl font-bold text-amber-600 mt-2">0</div><div id="stat-grades-detail" class="text-xs text-slate-600 mt-1"></div></div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-emerald-600"><div class="text-sm font-semibold text-slate-600">3. สมัครแล้ว</div><div id="stat-enrolled" class="text-4xl font-bold text-emerald-700 mt-2">0</div></div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-indigo-600"><div class="text-sm font-semibold text-slate-600">แยก 5 หมู่บ้าน</div><div id="stat-villages" class="text-xs font-bold mt-3 leading-relaxed"></div><div id="stat-queue" class="text-xs text-amber-700 mt-1">คิวรอซิงก์: 0</div></div>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
+        <h2 class="text-lg font-bold mb-3">เคสล่าสุดในระบบ</h2>
+        <table class="w-full text-sm text-left border-collapse">
+          <thead><tr class="bg-slate-800 text-white"><th class="p-3">รหัส</th><th class="p-3">ชื่อ-สกุล</th><th class="p-3">ชั้น/ร.ร.เดิม</th><th class="p-3">หมู่บ้าน</th><th class="p-3 text-center">เกรด</th><th class="p-3">สถานะ</th><th class="p-3">ครู</th></tr></thead>
+          <tbody id="dashboard-recent-body"></tbody>
+        </table>
       </div>
     </section>
 
     <!-- DIRECTOR REPORT -->
     <section id="tab-director" class="hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 no-print bg-white p-3.5 rounded-xl border border-slate-200">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="dir-scope" onchange="renderDirectorReport()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white font-semibold">
-            <option value="today">เฉพาะวันนี้</option>
-            <option value="all">สะสมทั้งหมด</option>
-          </select>
-          <select id="dir-village" onchange="renderDirectorReport()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
-            <option value="ALL">ทุกหมู่บ้าน (5 หมู่บ้าน)</option>
-            <option value="บ้านสีถาน">บ้านสีถาน</option>
-            <option value="บ้านโคกศรี">บ้านโคกศรี</option>
-            <option value="บ้านดอนหวาย">บ้านดอนหวาย</option>
-            <option value="บ้านโนนเมือง">บ้านโนนเมือง</option>
-            <option value="บ้านแวง">บ้านแวง</option>
+        <div class="flex gap-2">
+          <select id="dir-scope" onchange="renderDirectorReport()" class="border rounded-lg px-3 py-1.5 text-sm bg-white font-semibold"><option value="today">เฉพาะวันนี้</option><option value="all">สะสมทั้งหมด</option></select>
+          <select id="dir-village" onchange="renderDirectorReport()" class="border rounded-lg px-3 py-1.5 text-sm bg-white">
+            <option value="ALL">ทุกหมู่บ้าน</option><option value="บ้านสีถาน">บ้านสีถาน</option><option value="บ้านโคกศรี">บ้านโคกศรี</option>
+            <option value="บ้านดอนหวาย">บ้านดอนหวาย</option><option value="บ้านโนนเมือง">บ้านโนนเมือง</option><option value="บ้านแวง">บ้านแวง</option>
           </select>
         </div>
         <div class="flex gap-2">
-          <button type="button" onclick="copyDirectorBrief()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-1.5 rounded-lg">📋 คัดลอกส่ง LINE</button>
-          <button type="button" onclick="printDirectorReport()" class="bg-[#1e3a8a] hover:bg-blue-900 text-white text-sm font-semibold px-4 py-1.5 rounded-lg">🖨️ พิมพ์ A4</button>
+          <button type="button" onclick="copyDirectorBrief()" class="bg-emerald-600 text-white text-sm font-semibold px-4 py-1.5 rounded-lg">📋 คัดลอกส่ง LINE</button>
+          <button type="button" onclick="printDirectorReport()" class="bg-[#1e3a8a] text-white text-sm font-semibold px-4 py-1.5 rounded-lg">🖨️ พิมพ์ A4</button>
         </div>
       </div>
-
-      <div class="print-sheet bg-white rounded-2xl p-6 shadow-sm border border-slate-300 space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-slate-800 pb-3">
-          <div>
-            <h2 class="text-xl font-bold text-slate-900">รายงานสรุปผลการปฏิบัติงาน เสนอ ผอ. ปณิธาน กมลเศษ</h2>
-            <p class="text-xs text-slate-600">โครงการรับสมัครนักเรียนพิเศษ โรงเรียนประชานิยมปณิธานพัฒน์</p>
-          </div>
-          <div id="dir-date-label" class="text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg"></div>
+      <div class="print-sheet bg-white rounded-2xl p-6 shadow-sm border border-slate-300 space-y-4">
+        <div class="flex justify-between items-center border-b-2 border-slate-800 pb-3">
+          <div><h2 class="text-xl font-bold">รายงานสรุปผลการปฏิบัติงาน เสนอ ผอ. ปณิธาน กมลเศษ</h2><p class="text-xs text-slate-600">โรงเรียนประชานิยมปณิธานพัฒน์</p></div>
+          <div id="dir-date-label" class="text-xs font-bold bg-slate-100 px-3 py-1.5 rounded-lg"></div>
         </div>
-
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200"><div class="text-xs text-blue-800">เคส</div><div id="dir-total" class="text-2xl font-bold">0</div></div>
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xs text-emerald-800">เกรด A</div><div id="dir-a" class="text-2xl font-bold text-emerald-700">0</div></div>
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-xs text-amber-800">เกรด B/C</div><div id="dir-bc" class="text-2xl font-bold text-amber-700">0</div></div>
-          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-xs text-indigo-800">เช็กอิน GPS</div><div id="dir-att" class="text-2xl font-bold text-indigo-800">0</div></div>
-          <div class="p-3 rounded-xl bg-slate-100 border border-slate-300"><div class="text-xs text-slate-700">หมุดรอสำรวจ</div><div id="dir-pins" class="text-2xl font-bold">0</div></div>
+          <div class="p-3 rounded-xl bg-blue-50 border"><div class="text-xs">เคส</div><div id="dir-total" class="text-2xl font-bold">0</div></div>
+          <div class="p-3 rounded-xl bg-emerald-50 border"><div class="text-xs">เกรด A</div><div id="dir-a" class="text-2xl font-bold text-emerald-700">0</div></div>
+          <div class="p-3 rounded-xl bg-amber-50 border"><div class="text-xs">เกรด B/C</div><div id="dir-bc" class="text-2xl font-bold text-amber-700">0</div></div>
+          <div class="p-3 rounded-xl bg-indigo-50 border"><div class="text-xs">เช็กอิน GPS</div><div id="dir-att" class="text-2xl font-bold text-indigo-800">0</div></div>
+          <div class="p-3 rounded-xl bg-slate-100 border"><div class="text-xs">หมุดรอสำรวจ</div><div id="dir-pins" class="text-2xl font-bold">0</div></div>
         </div>
-
-        <div id="dir-villages-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs"></div>
-
+        <div id="dir-villages-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse border border-slate-300">
-            <thead>
-              <tr class="bg-slate-800 text-white">
-                <th class="p-2 border border-slate-300">ชื่อคุณครู</th>
-                <th class="p-2 border border-slate-300 text-center">เคสรวม</th>
-                <th class="p-2 border border-slate-300 text-center">A</th>
-                <th class="p-2 border border-slate-300 text-center">B</th>
-                <th class="p-2 border border-slate-300 text-center">C</th>
-                <th class="p-2 border border-slate-300 text-center">สมัครแล้ว</th>
-                <th class="p-2 border border-slate-300 text-center">GPS</th>
-                <th class="p-2 border border-slate-300">ความเคลื่อนไหวล่าสุด</th>
-              </tr>
-            </thead>
+            <thead><tr class="bg-slate-800 text-white"><th class="p-2 border">ชื่อคุณครู</th><th class="p-2 border text-center">เคส</th><th class="p-2 border text-center">A</th><th class="p-2 border text-center">B</th><th class="p-2 border text-center">C</th><th class="p-2 border text-center">สมัคร</th><th class="p-2 border text-center">GPS</th><th class="p-2 border">ความเคลื่อนไหวล่าสุด</th></tr></thead>
             <tbody id="dir-teachers-body"></tbody>
           </table>
         </div>
-
-        <div class="grid grid-cols-2 gap-6 pt-4 text-center text-xs text-slate-800">
-          <div><p class="font-semibold mb-8">ผู้รวบรวมและรายงานผล</p><p>(นายเปรม เยาวไชย)</p></div>
-          <div><p class="font-semibold mb-8">ผู้รับทราบและตรวจเยี่ยม</p><p>(นายปณิธาน กมลเศษ)</p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VILLAGES & MAPS -->
-    <section id="tab-villages" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
-          <div>
-            <h2 class="text-xl font-bold text-slate-900">แผนที่แยกเฉพาะหมู่บ้าน (ซิงก์คลาวด์)</h2>
-            <p id="village-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="setMapLayer('sat')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white">🛰️ ดาวเทียม</button>
-            <button type="button" onclick="setMapLayer('osm')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 text-slate-800">🗺️ ถนน</button>
-            <button type="button" onclick="setCurrentVillageCenter()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">🎯 ตั้งจุดศูนย์กลางหมู่บ้านนี้</button>
-            <button type="button" id="village-pin-btn" onclick="toggleVillagePin()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">+ ปักหมุดหลังคา</button>
-          </div>
-        </div>
-
-        <div id="village-selector-bar" class="flex flex-wrap gap-2"></div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <div class="p-3 rounded-xl bg-slate-50 border"><div class="text-xs text-slate-500">หมุดทั้งหมด</div><div id="v-stat-total" class="text-2xl font-bold">0</div></div>
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xs text-emerald-700">เกรด A</div><div id="v-stat-a" class="text-2xl font-bold text-emerald-700">0</div></div>
-          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200"><div class="text-xs text-blue-700">เกรด B</div><div id="v-stat-b" class="text-2xl font-bold text-blue-700">0</div></div>
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-xs text-amber-700">เกรด C</div><div id="v-stat-c" class="text-2xl font-bold text-amber-700">0</div></div>
-          <div class="p-3 rounded-xl bg-slate-100 border"><div class="text-xs text-slate-600">ยังไม่เข้า</div><div id="v-stat-u" class="text-2xl font-bold">0</div></div>
-        </div>
-
-        <div id="village-map"></div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-        <h3 id="village-table-title" class="text-base font-bold text-slate-800 mb-3"></h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-800 text-white">
-                <th class="p-2.5">รหัส</th><th class="p-2.5">ชื่อ/จุดสังเกต</th><th class="p-2.5">ชั้น</th>
-                <th class="p-2.5">ครู</th><th class="p-2.5 text-center">เกรด</th><th class="p-2.5">พิกัด</th><th class="p-2.5 text-center">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody id="village-table-body"></tbody>
-          </table>
+        <div class="grid grid-cols-2 gap-6 pt-3 text-center text-xs">
+          <div><p class="font-semibold mb-6">ผู้รายงานผล</p><p>(นายเปรม เยาวไชย)</p></div>
+          <div><p class="font-semibold mb-6">ผู้รับทราบ</p><p>(นายปณิธาน กมลเศษ)</p></div>
         </div>
       </div>
     </section>
 
     <!-- CASES -->
-    <section id="tab-cases" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 h-fit">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-lg font-bold text-slate-800">เพิ่ม/แก้ไขข้อมูลนักเรียน</h2>
-            <button type="button" onclick="resetForm()" class="text-xs text-slate-500 hover:text-red-600 underline">ล้างฟอร์ม</button>
+    <section id="tab-cases" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border h-fit">
+        <div class="flex justify-between mb-3"><h2 class="text-lg font-bold">เพิ่ม/แก้ไขข้อมูลนักเรียน</h2><button type="button" onclick="resetForm()" class="text-xs text-slate-500 underline">ล้างฟอร์ม</button></div>
+        <form id="case-form" onsubmit="saveCase(event)" class="space-y-3">
+          <input type="hidden" id="edit-id" value="" />
+          <div><label class="text-xs font-semibold">ชื่อ–สกุล นักเรียน *</label><input type="text" id="f-name" required class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-xs font-semibold">ชั้น/ร.ร.เดิม</label><input type="text" id="f-school" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+            <div><label class="text-xs font-semibold">เบอร์โทร</label><input type="text" id="f-phone" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
           </div>
-          <form id="case-form" onsubmit="saveCase(event)" class="space-y-3">
-            <input type="hidden" id="edit-id" value="" />
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">ชื่อ–สกุล นักเรียน *</label>
-              <input type="text" id="f-name" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div><label class="block text-sm font-semibold text-slate-700 mb-1">ชั้น/ร.ร.เดิม</label><input type="text" id="f-school" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
-              <div><label class="block text-sm font-semibold text-slate-700 mb-1">เบอร์โทร</label><input type="text" id="f-phone" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">หมู่บ้าน</label>
-                <select id="f-village" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                  <option value="บ้านสีถาน">บ้านสีถาน</option><option value="บ้านโคกศรี">บ้านโคกศรี</option>
-                  <option value="บ้านดอนหวาย">บ้านดอนหวาย</option><option value="บ้านโนนเมือง">บ้านโนนเมือง</option><option value="บ้านแวง">บ้านแวง</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">เกรด</label>
-                <select id="f-grade" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                  <option value="">ยังไม่คัดเกรด</option><option value="A">A</option><option value="B">B</option><option value="C">C</option>
-                </select>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">สถานะ</label>
-                <select id="f-status" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                  <option value="1">1. คัดกรองแล้ว</option><option value="2">2. คัดเกรดแล้ว</option><option value="3">3. สมัครแล้ว</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">ครูผู้รับผิดชอบ</label>
-                <select id="f-teacher" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white teacher-select"></select>
-              </div>
-            </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-slate-700">พิกัด GPS</span>
-                <button type="button" onclick="getGPS()" class="bg-sky-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">📌 ดึงพิกัด</button>
-              </div>
-              <div class="grid grid-cols-2 gap-2 mt-2">
-                <input type="text" id="f-lat" placeholder="Lat" class="text-xs border rounded px-2 py-1.5 bg-white" />
-                <input type="text" id="f-lng" placeholder="Lng" class="text-xs border rounded px-2 py-1.5 bg-white" />
-              </div>
-            </div>
-            <div><label class="block text-sm font-semibold text-slate-700 mb-1">หมายเหตุ</label><textarea id="f-note" rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea></div>
-            <button type="submit" id="btn-submit" class="w-full bg-[#1e3a8a] hover:bg-blue-900 text-white font-bold py-2.5 rounded-lg">💾 บันทึกข้อมูลเคส</button>
-          </form>
-        </div>
-
-        <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-            <h2 class="text-lg font-bold text-slate-800">ทะเบียนส่งต่อเคส</h2>
-            <input type="text" id="search-input" oninput="renderCases()" placeholder="ค้นหา..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-64" />
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-xs font-semibold">หมู่บ้าน</label><select id="f-village" class="w-full border rounded-lg px-3 py-2 text-sm bg-white"><option value="บ้านสีถาน">บ้านสีถาน</option><option value="บ้านโคกศรี">บ้านโคกศรี</option><option value="บ้านดอนหวาย">บ้านดอนหวาย</option><option value="บ้านโนนเมือง">บ้านโนนเมือง</option><option value="บ้านแวง">บ้านแวง</option></select></div>
+            <div><label class="text-xs font-semibold">โซน / ซอย</label><input type="text" id="f-zone" placeholder="เช่น โซน 1 ซอย 2" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left border-collapse">
-              <thead><tr class="bg-slate-800 text-white"><th class="p-2.5">รหัส</th><th class="p-2.5">นักเรียน</th><th class="p-2.5 text-center">เกรด</th><th class="p-2.5">สถานะ</th><th class="p-2.5 text-center">จัดการ</th></tr></thead>
-              <tbody id="cases-table-body"></tbody>
-            </table>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-xs font-semibold">เกรด</label><select id="f-grade" class="w-full border rounded-lg px-3 py-2 text-sm bg-white"><option value="">ยังไม่คัดเกรด</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div>
+            <div><label class="text-xs font-semibold">สถานะ</label><select id="f-status" class="w-full border rounded-lg px-3 py-2 text-sm bg-white"><option value="1">1. คัดกรองแล้ว</option><option value="2">2. คัดเกรดแล้ว</option><option value="3">3. สมัครแล้ว</option></select></div>
           </div>
-        </div>
+          <div><label class="text-xs font-semibold">ครูผู้รับผิดชอบ</label><select id="f-teacher" class="w-full border rounded-lg px-3 py-2 text-sm bg-white teacher-select"></select></div>
+          <div class="bg-slate-50 border rounded-lg p-2.5 space-y-2">
+            <div class="flex justify-between"><span class="text-xs font-semibold">พิกัด GPS บ้านนักเรียน</span><button type="button" onclick="getGPS()" class="bg-sky-600 text-white text-xs px-2.5 py-1 rounded">📌 ดึงพิกัด</button></div>
+            <div class="grid grid-cols-2 gap-2"><input type="text" id="f-lat" placeholder="Lat" class="text-xs border rounded px-2 py-1.5 bg-white" /><input type="text" id="f-lng" placeholder="Lng" class="text-xs border rounded px-2 py-1.5 bg-white" /></div>
+          </div>
+          <div><label class="text-xs font-semibold">หมายเหตุ</label><textarea id="f-note" rows="2" class="w-full border rounded-lg px-3 py-2 text-sm"></textarea></div>
+          <button type="submit" class="w-full bg-[#1e3a8a] text-white font-bold py-2.5 rounded-lg">💾 บันทึกข้อมูลเคส</button>
+        </form>
+      </div>
+      <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border">
+        <div class="flex justify-between gap-2 mb-3"><h2 class="text-lg font-bold">ทะเบียนส่งต่อเคส</h2><input type="text" id="search-input" oninput="renderCases()" placeholder="ค้นหา..." class="border rounded-lg px-3 py-1.5 text-sm w-48" /></div>
+        <div class="overflow-x-auto"><table class="w-full text-sm text-left border-collapse"><thead><tr class="bg-slate-800 text-white"><th class="p-2.5">รหัส</th><th class="p-2.5">นักเรียน / โซน</th><th class="p-2.5 text-center">เกรด</th><th class="p-2.5">สถานะ</th><th class="p-2.5 text-center">จัดการ</th></tr></thead><tbody id="cases-table-body"></tbody></table></div>
       </div>
     </section>
 
     <!-- CALENDAR -->
-    <section id="tab-calendar" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-      <h2 class="text-lg font-bold text-slate-800 mb-3">ปฏิทินลงพื้นที่ 27 วัน (20 ธ.ค. 2569 – 15 ม.ค. 2570)</h2>
-      <div id="calendar-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
-    </section>
+    <section id="tab-calendar" class="hidden bg-white rounded-2xl p-5 shadow-sm border"><h2 class="text-lg font-bold mb-3">ปฏิทินลงพื้นที่ 27 วัน (20 ธ.ค. 2569 – 15 ม.ค. 2570)</h2><div id="calendar-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"></div></section>
 
     <!-- TEACHERS -->
-    <section id="tab-teachers" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-      <h2 class="text-lg font-bold text-slate-800 mb-3">สรุปผลงานรายครู</h2>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left border-collapse">
-          <thead><tr class="bg-slate-800 text-white"><th class="p-3">ชื่อครู</th><th class="p-3 text-center">รวม</th><th class="p-3 text-center">A</th><th class="p-3 text-center">B</th><th class="p-3 text-center">C</th><th class="p-3 text-center">สมัครแล้ว</th></tr></thead>
-          <tbody id="teachers-table-body"></tbody>
-        </table>
-      </div>
-    </section>
+    <section id="tab-teachers" class="hidden bg-white rounded-2xl p-5 shadow-sm border overflow-x-auto"><h2 class="text-lg font-bold mb-3">สรุปผลงานรายครู</h2><table class="w-full text-sm text-left border-collapse"><thead><tr class="bg-slate-800 text-white"><th class="p-3">ชื่อครู</th><th class="p-3 text-center">รวม</th><th class="p-3 text-center">A</th><th class="p-3 text-center">B</th><th class="p-3 text-center">C</th><th class="p-3 text-center">สมัครแล้ว</th></tr></thead><tbody id="teachers-table-body"></tbody></table></section>
 
     <!-- SLIP -->
     <section id="tab-slip" class="hidden space-y-4">
-      <div class="flex justify-end gap-2 no-print">
-        <button type="button" onclick="downloadSlipDoc()" class="bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">📄 ดาวน์โหลด .doc</button>
-        <button type="button" onclick="printSlipOnePage()" class="bg-[#1e3a8a] text-white text-sm font-semibold px-4 py-2 rounded-lg">🖨️ พิมพ์ใบนำส่ง (A4)</button>
-      </div>
-      <div id="slip-content" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-300 max-w-4xl mx-auto">
-        <div class="text-center border-b-2 border-slate-800 pb-3 mb-4">
-          <h2 class="text-xl font-bold">ใบรายงานและนำส่งข้อมูลรายวัน</h2>
-          <p class="text-xs text-slate-600">โรงเรียนประชานิยมปณิธานพัฒน์ · บ้านเลขที่ 96 หมู่ 15 บ้านสีถาน</p>
-        </div>
-        <table class="w-full text-sm border-collapse border border-slate-400">
-          <thead><tr class="bg-slate-800 text-white"><th class="border p-2 w-10">ที่</th><th class="border p-2">ชื่อ–สกุล</th><th class="border p-2">ชั้น/ร.ร.</th><th class="border p-2">โทร</th><th class="border p-2">เกรด</th><th class="border p-2">สถานะ</th><th class="border p-2">หมายเหตุ</th></tr></thead>
-          <tbody id="slip-rows"></tbody>
-        </table>
+      <div class="flex justify-end gap-2 no-print"><button type="button" onclick="downloadSlipDoc()" class="bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">📄 ดาวน์โหลด .doc</button><button type="button" onclick="printSlipOnePage()" class="bg-[#1e3a8a] text-white text-sm font-semibold px-4 py-2 rounded-lg">🖨️ พิมพ์ใบนำส่ง</button></div>
+      <div id="slip-content" class="print-sheet bg-white rounded-2xl p-6 shadow-sm border max-w-4xl mx-auto">
+        <div class="text-center border-b-2 border-slate-800 pb-3 mb-4"><h2 class="text-xl font-bold">ใบรายงานและนำส่งข้อมูลรายวัน</h2><p class="text-xs text-slate-600">โรงเรียนประชานิยมปณิธานพัฒน์ · บ้านเลขที่ 96 หมู่ 15 บ้านสีถาน</p></div>
+        <table class="w-full text-sm border-collapse border border-slate-400"><thead><tr class="bg-slate-800 text-white"><th class="border p-2 w-10">ที่</th><th class="border p-2">ชื่อ–สกุล</th><th class="border p-2">ชั้น/ร.ร.</th><th class="border p-2">โทร</th><th class="border p-2">เกรด</th><th class="border p-2">สถานะ</th><th class="border p-2">หมายเหตุ</th></tr></thead><tbody id="slip-rows"></tbody></table>
       </div>
     </section>
 
     <!-- ATTENDANCE -->
-    <section id="tab-attendance" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 h-fit space-y-4">
-          <h2 class="text-lg font-bold text-slate-800">ลงชื่อปฏิบัติงาน (GPS)</h2>
-          <form id="att-form" onsubmit="saveAttendance(event)" class="space-y-3">
-            <select id="att-teacher" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white teacher-select"></select>
-            <div class="grid grid-cols-2 gap-2">
-              <select id="att-type" class="border rounded-lg px-3 py-2 text-sm bg-white"><option value="เช็กอินเข้าพื้นที่">เช็กอินเข้าพื้นที่</option><option value="เช็กเอาต์ออกพื้นที่">เช็กเอาต์ออกพื้นที่</option></select>
-              <select id="att-area" class="border rounded-lg px-3 py-2 text-sm bg-white"><option value="บ้านสีถาน (เฮ้าท์ 96)">บ้านสีถาน</option><option value="บ้านโคกศรี">บ้านโคกศรี</option><option value="บ้านดอนหวาย">บ้านดอนหวาย</option><option value="บ้านโนนเมือง">บ้านโนนเมือง</option><option value="บ้านแวง">บ้านแวง</option></select>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <input type="text" id="att-lat" placeholder="Lat" class="text-xs border rounded px-2 py-1.5" />
-              <input type="text" id="att-lng" placeholder="Lng" class="text-xs border rounded px-2 py-1.5" />
-            </div>
-            <button type="button" onclick="getAttGPS()" class="w-full bg-sky-600 text-white text-xs font-semibold py-2 rounded-lg">📍 ดึงพิกัด GPS</button>
-            <input type="text" id="att-note" placeholder="ภารกิจ / หมายเหตุ" class="w-full border rounded-lg px-3 py-2 text-sm" />
-            <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-lg">✅ บันทึกลงชื่อ</button>
-          </form>
-        </div>
-        <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-          <div class="flex justify-between items-center mb-3">
-            <h2 class="text-lg font-bold">ประวัติการลงชื่อ</h2>
-            <button type="button" onclick="exportAttendanceCSV()" class="bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">ส่งออก CSV</button>
+    <section id="tab-attendance" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border h-fit space-y-3">
+        <h2 class="text-lg font-bold">ลงชื่อปฏิบัติงาน (GPS)</h2>
+        <form onsubmit="saveAttendance(event)" class="space-y-3">
+          <select id="att-teacher" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white teacher-select"></select>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="att-type" class="border rounded-lg px-3 py-2 text-sm bg-white"><option value="เช็กอินเข้าพื้นที่">เช็กอินเข้าพื้นที่</option><option value="เช็กเอาต์ออกพื้นที่">เช็กเอาต์ออกพื้นที่</option></select>
+            <select id="att-area" class="border rounded-lg px-3 py-2 text-sm bg-white"><option value="บ้านสีถาน">บ้านสีถาน</option><option value="บ้านโคกศรี">บ้านโคกศรี</option><option value="บ้านดอนหวาย">บ้านดอนหวาย</option><option value="บ้านโนนเมือง">บ้านโนนเมือง</option><option value="บ้านแวง">บ้านแวง</option></select>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left border-collapse">
-              <thead><tr class="bg-slate-800 text-white"><th class="p-2.5">วัน–เวลา</th><th class="p-2.5">ครู</th><th class="p-2.5">รายการ</th><th class="p-2.5">พื้นที่</th></tr></thead>
-              <tbody id="attendance-table-body"></tbody>
-            </table>
-          </div>
-        </div>
+          <div class="grid grid-cols-2 gap-2"><input type="text" id="att-lat" placeholder="Lat" class="text-xs border rounded px-2 py-1.5" /><input type="text" id="att-lng" placeholder="Lng" class="text-xs border rounded px-2 py-1.5" /></div>
+          <button type="button" onclick="getAttGPS()" class="w-full bg-sky-600 text-white text-xs font-semibold py-2 rounded-lg">📍 ดึงพิกัด GPS</button>
+          <input type="text" id="att-note" placeholder="ภารกิจ / หมายเหตุ" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-lg">✅ บันทึกลงชื่อ</button>
+        </form>
+      </div>
+      <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border">
+        <div class="flex justify-between mb-3"><h2 class="text-lg font-bold">ประวัติการลงชื่อ</h2><button type="button" onclick="exportAttendanceCSV()" class="bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">ส่งออก CSV</button></div>
+        <div class="overflow-x-auto"><table class="w-full text-sm text-left border-collapse"><thead><tr class="bg-slate-800 text-white"><th class="p-2.5">วัน–เวลา</th><th class="p-2.5">ครู</th><th class="p-2.5">รายการ</th><th class="p-2.5">พื้นที่</th></tr></thead><tbody id="attendance-table-body"></tbody></table></div>
       </div>
     </section>
+
   </main>
 
   <script>
@@ -380,27 +288,19 @@
     function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
     function requireAdmin() {
       if (adminUnlocked) return true;
-      const pin = prompt("กรอกรหัส PIN ผู้ดูแล (ค่าเริ่มต้น 2569):");
-      if (pin === ADMIN_PIN) { adminUnlocked = true; updatePinBadge(); showToast("ปลดล็อกโหมดผู้ดูแลแล้ว ✓", "bg-emerald-600"); return true; }
+      if (prompt("กรอกรหัส PIN ผู้ดูแล (ค่าเริ่มต้น 2569):") === ADMIN_PIN) { adminUnlocked = true; document.getElementById("pin-badge").textContent = "🔓 ปลดล็อกแล้ว"; showToast("ปลดล็อกแล้ว ✓", "bg-emerald-600"); return true; }
       showToast("รหัส PIN ไม่ถูกต้อง", "bg-rose-600"); return false;
     }
-    function toggleAdminPin() {
-      if (adminUnlocked) { adminUnlocked = false; updatePinBadge(); showToast("ล็อกโหมดทั่วไปแล้ว", "bg-slate-700"); }
-      else requireAdmin();
-    }
-    function updatePinBadge() {
-      const b = document.getElementById("pin-badge");
-      b.textContent = adminUnlocked ? "🔓 ปลดล็อกแล้ว (กดล็อก)" : "🔒 โหมดทั่วไป (กดปลดล็อกแก้/ลบ)";
-    }
+    function toggleAdminPin() { if (adminUnlocked) { adminUnlocked = false; document.getElementById("pin-badge").textContent = "🔒 โหมดทั่วไป"; } else requireAdmin(); }
 
     const DEFAULT_VILLAGES = [
-      { name: "บ้านสีถาน", center: [16.2450, 103.6810], zoom: 15 },
-      { name: "บ้านโคกศรี", center: [16.2495, 103.6865], zoom: 15 },
-      { name: "บ้านดอนหวาย", center: [16.2390, 103.6750], zoom: 15 },
-      { name: "บ้านโนนเมือง", center: [16.2520, 103.6725], zoom: 15 },
-      { name: "บ้านแวง", center: [16.2335, 103.6895], zoom: 15 }
+      { name: "บ้านสีถาน", center: [16.2450, 103.6810], zoom: 16, radius: 550 },
+      { name: "บ้านโคกศรี", center: [16.2495, 103.6865], zoom: 16, radius: 550 },
+      { name: "บ้านดอนหวาย", center: [16.2390, 103.6750], zoom: 16, radius: 550 },
+      { name: "บ้านโนนเมือง", center: [16.2520, 103.6725], zoom: 16, radius: 550 },
+      { name: "บ้านแวง", center: [16.2335, 103.6895], zoom: 16, radius: 550 }
     ];
-    let villages = JSON.parse(localStorage.getItem("bansithan_villages_v1") || "null") || DEFAULT_VILLAGES;
+    let villages = JSON.parse(localStorage.getItem("bansithan_villages_v2") || "null") || DEFAULT_VILLAGES;
     const normalizeVillage = v => v === "บ้านโคกสี" ? "บ้านโคกศรี" : (v || "บ้านสีถาน");
 
     const DEFAULT_TEACHERS = [
@@ -431,15 +331,10 @@
     let attendanceLogs = JSON.parse(localStorage.getItem("bansithan_attendance_v1") || "[]");
     let villagePins = JSON.parse(localStorage.getItem("bansithan_village_pins_v1") || "[]");
     let syncQueue = JSON.parse(localStorage.getItem("bansithan_sync_queue_v1") || "[]");
-    let activeVillageName = "บ้านสีถาน", villagePinMode = false, vMap, vLayerGroup, vSat, vOsm;
+    let activeVillageName = "บ้านสีถาน", villagePinMode = false, vMap, vLayerGroup, vMaskLayer, vSat, vOsm;
 
-    (function initSlip() {
-      document.getElementById("slip-rows").innerHTML = Array.from({ length: 10 }, (_, i) =>
-        `<tr><td class="slip-row-cell border p-2 text-center">${i + 1}</td><td class="border p-2"></td><td class="border p-2"></td><td class="border p-2"></td><td class="border p-2 text-center text-xs">☐A ☐B ☐C</td><td class="border p-2 text-center text-xs">☐1 ☐2 ☐3</td><td class="border p-2"></td></tr>`
-      ).join("");
-    })();
-
-    (function initCal() {
+    (function initSlipAndCal() {
+      document.getElementById("slip-rows").innerHTML = Array.from({ length: 10 }, (_, i) => `<tr><td class="slip-row-cell border p-2 text-center">${i + 1}</td><td class="border p-2"></td><td class="border p-2"></td><td class="border p-2"></td><td class="border p-2 text-center text-xs">☐A ☐B ☐C</td><td class="border p-2 text-center text-xs">☐1 ☐2 ☐3</td><td class="border p-2"></td></tr>`).join("");
       const start = new Date(2026, 11, 20);
       document.getElementById("calendar-grid").innerHTML = Array.from({ length: 27 }, (_, i) => {
         const d = new Date(start); d.setDate(start.getDate() + i);
@@ -449,19 +344,20 @@
 
     function showToast(msg, cls = "bg-slate-800") {
       const t = document.getElementById("toast"); t.textContent = msg;
-      t.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm no-print ${cls}`;
-      t.classList.remove("hidden"); setTimeout(() => t.classList.add("hidden"), 3200);
+      t.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-xl shadow-xl text-white font-semibold text-sm no-print ${cls}`;
+      t.classList.remove("hidden"); setTimeout(() => t.classList.add("hidden"), 3000);
     }
 
     function switchTab(name) {
-      ["dashboard","director","villages","cases","calendar","teachers","slip","attendance"].forEach(tab => {
+      ["villages","dashboard","director","cases","calendar","teachers","slip","attendance"].forEach(tab => {
         document.getElementById("tab-" + tab).classList.toggle("hidden", tab !== name);
       });
       if (name === "director") renderDirectorReport();
       if (name === "villages") setTimeout(() => { initVillageMap(); renderVillageView(); vMap?.invalidateSize(); }, 80);
     }
-    function printDirectorReport() { switchTab("director"); renderDirectorReport(); setTimeout(() => window.print(), 120); }
-    function printSlipOnePage() { switchTab("slip"); setTimeout(() => window.print(), 120); }
+    function printVillageMap() { switchTab("villages"); setTimeout(() => { vMap?.invalidateSize(); window.print(); }, 250); }
+    function printDirectorReport() { switchTab("director"); renderDirectorReport(); setTimeout(() => window.print(), 150); }
+    function printSlipOnePage() { switchTab("slip"); setTimeout(() => window.print(), 150); }
 
     async function flushSyncQueue() {
       if (!isOnline || !db || !syncQueue.length) return;
@@ -471,25 +367,21 @@
         catch { syncQueue.push(job); }
       }
       localStorage.setItem("bansithan_sync_queue_v1", JSON.stringify(syncQueue));
-      updateQueueLabel();
-    }
-    function updateQueueLabel() {
-      const el = document.getElementById("stat-queue");
-      if (el) el.textContent = `คิวรอซิงก์: ${syncQueue.length} รายการ`;
+      document.getElementById("stat-queue").textContent = `คิวรอซิงก์: ${syncQueue.length}`;
     }
 
     function initFirebase() {
       try {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
-        db.collection(COL_CASES).orderBy("createdAt", "desc").onSnapshot(snap => {
+        db.collection(COL_CASES).onSnapshot(snap => {
           isOnline = true; setBadge(true);
-          cases = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          cases = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||0)-(a.createdAt||0));
           localStorage.setItem("bansithan_cases_v2", JSON.stringify(cases));
           flushSyncQueue(); renderAll();
         }, () => { isOnline = false; setBadge(false); renderAll(); });
 
-        db.collection(COL_ATT).orderBy("timestamp", "desc").onSnapshot(snap => {
+        db.collection(COL_ATT).onSnapshot(snap => {
           attendanceLogs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.timestamp||0)-(a.timestamp||0));
           localStorage.setItem("bansithan_attendance_v1", JSON.stringify(attendanceLogs));
           renderAttendance(); renderDirectorReport();
@@ -498,35 +390,153 @@
         db.collection(COL_PINS).onSnapshot(snap => {
           villagePins = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           localStorage.setItem("bansithan_village_pins_v1", JSON.stringify(villagePins));
-          if (!document.getElementById("tab-villages").classList.contains("hidden")) renderVillageView();
-          renderDirectorReport();
+          renderVillageView(); renderDirectorReport();
         });
 
         db.collection("bansithan_meta").doc("villages").onSnapshot(doc => {
           if (doc.exists && Array.isArray(doc.data().list)) {
             villages = doc.data().list;
-            localStorage.setItem("bansithan_villages_v1", JSON.stringify(villages));
-            if (!document.getElementById("tab-villages").classList.contains("hidden")) renderVillageView();
+            localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages));
+            renderVillageView();
           }
         });
       } catch { setBadge(false); renderAll(); }
     }
     function setBadge(online) {
       const b = document.getElementById("sync-badge");
-      b.className = online ? "bg-emerald-500 text-white text-xs font-semibold px-3 py-1 rounded-full" : "bg-rose-500 text-white text-xs font-semibold px-3 py-1 rounded-full";
+      b.className = online ? "bg-emerald-500 text-white text-xs font-semibold px-3 py-0.5 rounded-full" : "bg-rose-500 text-white text-xs font-semibold px-3 py-0.5 rounded-full";
       b.textContent = online ? "ออนไลน์: ซิงก์เรียลไทม์ ✓" : "ออฟไลน์: เก็บคิวรอซิงก์";
+    }
+
+    function buildMaskRing(center, radiusMeters) {
+      const lat = center[0], lng = center[1];
+      const latDeg = radiusMeters / 111320;
+      const lngDeg = radiusMeters / (111320 * Math.cos(lat * Math.PI / 180));
+      const hole = [];
+      for (let i = 0; i < 64; i++) {
+        const theta = (i / 64) * 2 * Math.PI;
+        hole.push([lat + latDeg * Math.sin(theta), lng + lngDeg * Math.cos(theta)]);
+      }
+      return [[[-85,-180],[-85,180],[85,180],[85,-180]], hole];
+    }
+
+    function applyVillageBounds(vInfo) {
+      const r = Number(vInfo.radius || 550);
+      const pad = (r * 1.15) / 111320;
+      const lngPad = (r * 1.15) / (111320 * Math.cos(vInfo.center[0] * Math.PI / 180));
+      const bounds = L.latLngBounds([vInfo.center[0]-pad, vInfo.center[1]-lngPad], [vInfo.center[0]+pad, vInfo.center[1]+lngPad]);
+      vMap.setMaxBounds(bounds); vMap.setMinZoom(15); vMap.fitBounds(bounds, { padding: [10, 10] });
+    }
+
+    function initVillageMap() {
+      if (vMap) return;
+      const v = villages.find(x => x.name === activeVillageName) || villages[0];
+      vMap = L.map("village-map", { maxBoundsViscosity: 1.0 }).setView(v.center, v.zoom || 16);
+      vSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 20 }).addTo(vMap);
+      vOsm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 });
+      vMaskLayer = L.layerGroup().addTo(vMap);
+      vLayerGroup = L.layerGroup().addTo(vMap);
+
+      vMap.on("click", async e => {
+        if (!villagePinMode) return;
+        const zone = prompt(`ระบุ "โซน / ซอย" ใน ${activeVillageName}:`, "โซน 1 / ซอย 1");
+        if (zone === null) return;
+        const name = prompt(`ชื่อนักเรียน หรือ จุดสังเกตหลังคา:`, "หลังคารอสำรวจ");
+        if (!name) return;
+        const teacher = prompt(`ครูผู้รับผิดชอบโซน/ซอยนี้:`, "รอจัดทีม") || "รอจัดทีม";
+        const grade = (prompt(`เกรด (A / B / C หรือเว้นว่าง = รอสำรวจ):`, "") || "UNVISITED").trim().toUpperCase();
+        const pin = { village: activeVillageName, zone: zone.trim() || "ไม่ระบุโซน", name: name.trim(), school: "-", teacher: teacher.trim(), grade: ["A","B","C"].includes(grade) ? grade : "UNVISITED", lat: +e.latlng.lat.toFixed(6), lng: +e.latlng.lng.toFixed(6), createdAt: Date.now() };
+        const id = "vp_" + Date.now();
+        if (isOnline && db) await db.collection(COL_PINS).doc(id).set(pin);
+        else { villagePins.unshift({ id, ...pin }); localStorage.setItem("bansithan_village_pins_v1", JSON.stringify(villagePins)); syncQueue.push({ col: COL_PINS, docId: id, data: pin }); localStorage.setItem("bansithan_sync_queue_v1", JSON.stringify(syncQueue)); renderVillageView(); }
+        showToast(`ปักหมุด ${activeVillageName} (${pin.zone}) แล้ว ✓`, "bg-emerald-600");
+      });
+    }
+
+    function setMapLayer(type) { initVillageMap(); vMap.removeLayer(vSat); vMap.removeLayer(vOsm); (type === "osm" ? vOsm : vSat).addTo(vMap); }
+    function toggleVillagePin() {
+      villagePinMode = !villagePinMode;
+      const btn = document.getElementById("village-pin-btn");
+      btn.textContent = villagePinMode ? "กำลังจิ้มหลังคา (กดปิด)" : "+ ปักหมุดหลังคา";
+      btn.className = villagePinMode ? "px-3.5 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white" : "px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white";
+    }
+    function selectVillageMap(name) { activeVillageName = name; document.getElementById("zone-filter").value = "ALL"; initVillageMap(); applyVillageBounds(villages.find(x => x.name === name) || villages[0]); renderVillageView(); }
+    function updateRadiusPreview(val) { document.getElementById("radius-label").textContent = `${val} ม.`; const v = villages.find(x => x.name === activeVillageName); if (v) v.radius = Number(val); renderVillageView(false); }
+    async function saveVillageRadius(val) { const v = villages.find(x => x.name === activeVillageName); if (!v) return; v.radius = Number(val); localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages)); if (isOnline && db) await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true }); applyVillageBounds(v); }
+    async function setCurrentVillageCenter() {
+      if (!requireAdmin() || !vMap) return;
+      const c = vMap.getCenter();
+      villages = villages.map(v => v.name === activeVillageName ? { ...v, center: [+c.lat.toFixed(6), +c.lng.toFixed(6)] } : v);
+      localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages));
+      if (isOnline && db) await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true });
+      applyVillageBounds(villages.find(x => x.name === activeVillageName)); renderVillageView();
+      showToast(`ตั้งจุดศูนย์กลาง ${activeVillageName} แล้ว ✓`, "bg-indigo-600");
+    }
+
+    function getVillageItems(name) {
+      const fromCases = cases.filter(c => normalizeVillage(c.village) === name && c.lat && c.lng).map(c => ({ id: c.id, zone: c.zone || "เคสจากระบบ", name: c.name, school: c.school || c.note || "-", teacher: c.teacher || "-", grade: ["A","B","C"].includes(c.grade) ? c.grade : "UNVISITED", lat: +c.lat, lng: +c.lng, isPin: false }));
+      const fromPins = villagePins.filter(p => normalizeVillage(p.village) === name).map(p => ({ id: p.id, zone: p.zone || "ไม่ระบุโซน", name: p.name, school: p.school || "-", teacher: p.teacher || "-", grade: ["A","B","C"].includes(p.grade) ? p.grade : "UNVISITED", lat: +p.lat, lng: +p.lng, isPin: true }));
+      return [...fromPins, ...fromCases];
+    }
+
+    async function setPinGrade(id, g) {
+      const p = villagePins.find(x => x.id === id); if (!p) return;
+      p.grade = g;
+      if (isOnline && db) await db.collection(COL_PINS).doc(id).update({ grade: g });
+      else localStorage.setItem("bansithan_village_pins_v1", JSON.stringify(villagePins));
+      renderVillageView();
+    }
+    async function deletePin(id) {
+      if (!requireAdmin() || !confirm("ยืนยันลบหมุดนี้?")) return;
+      if (isOnline && db) await db.collection(COL_PINS).doc(id).delete();
+      else { villagePins = villagePins.filter(x => x.id !== id); localStorage.setItem("bansithan_village_pins_v1", JSON.stringify(villagePins)); }
+      renderVillageView();
+    }
+
+    function renderVillageView(updateZoneDropdown = true) {
+      document.getElementById("village-selector-bar").innerHTML = villages.map(v => `<button type="button" onclick="selectVillageMap('${escapeHtml(v.name)}')" class="px-3.5 py-2 rounded-xl text-sm font-bold border ${v.name === activeVillageName ? "bg-[#1e3a8a] text-white border-[#1e3a8a]" : "bg-slate-50 text-slate-700 border-slate-300"}">${escapeHtml(v.name)} (${getVillageItems(v.name).length})</button>`).join("");
+      const vInfo = villages.find(x => x.name === activeVillageName) || villages[0];
+      const radius = Number(vInfo.radius || 550);
+      document.getElementById("radius-slider").value = radius; document.getElementById("radius-label").textContent = `${radius} ม.`;
+      const allItems = getVillageItems(activeVillageName);
+      if (updateZoneDropdown) {
+        const zSel = document.getElementById("zone-filter"), curZ = zSel.value || "ALL";
+        const zones = [...new Set(allItems.map(i => i.zone).filter(Boolean))].sort();
+        zSel.innerHTML = `<option value="ALL">แสดงทุกโซน/ซอย (${allItems.length})</option>` + zones.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join("");
+        if (zones.includes(curZ)) zSel.value = curZ;
+      }
+      const selectedZone = document.getElementById("zone-filter").value || "ALL";
+      const items = selectedZone === "ALL" ? allItems : allItems.filter(i => i.zone === selectedZone);
+      const cA = items.filter(x => x.grade === "A").length, cB = items.filter(x => x.grade === "B").length, cC = items.filter(x => x.grade === "C").length, cU = items.filter(x => x.grade === "UNVISITED").length;
+      document.getElementById("print-title").textContent = `แผนที่สำรวจนักเรียนเฉพาะ ${activeVillageName}${selectedZone !== "ALL" ? ` (${selectedZone})` : ""}`;
+      document.getElementById("print-stats").textContent = `รวม ${items.length} จุด | A: ${cA} | B: ${cB} | C: ${cC} | รอสำรวจ: ${cU}`;
+      document.getElementById("print-date").textContent = `พิมพ์เมื่อ: ${new Date().toLocaleString("th-TH")}`;
+      document.getElementById("village-table-title").textContent = `รายการหมุดและแบ่งโซน/ซอย เฉพาะ ${activeVillageName} (${items.length} จุด)`;
+
+      if (vMaskLayer) {
+        vMaskLayer.clearLayers();
+        if (document.getElementById("mask-toggle").checked) {
+          L.polygon(buildMaskRing(vInfo.center, radius), { color: "#1e3a8a", weight: 3, fillColor: "#ffffff", fillOpacity: 0.98, interactive: false }).addTo(vMaskLayer);
+        }
+        L.circle(vInfo.center, { radius, color: "#1e3a8a", weight: 2.5, dashArray: "6,6", fill: false, interactive: false }).addTo(vMaskLayer);
+      }
+      if (vLayerGroup) {
+        vLayerGroup.clearLayers();
+        const colMap = { A: "#16a34a", B: "#2563eb", C: "#d97706", UNVISITED: "#64748b" };
+        items.forEach((it, idx) => {
+          const icon = L.divIcon({ html: `<div style="width:26px;height:26px;border-radius:50%;background:${colMap[it.grade]||"#64748b"};color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">${idx+1}</div>`, iconSize: [26,26], iconAnchor: [13,13] });
+          L.marker([it.lat, it.lng], { icon }).bindPopup(`<b>${idx+1}. ${escapeHtml(it.name)}</b><br>โซน/ซอย: ${escapeHtml(it.zone)}<br>เกรด: ${escapeHtml(it.grade)}`).addTo(vLayerGroup);
+        });
+      }
+      document.getElementById("village-table-body").innerHTML = items.length === 0
+        ? `<tr><td colspan="7" class="p-4 text-center text-slate-400">ยังไม่มีหมุดใน ${escapeHtml(activeVillageName)} กด "+ ปักหมุดหลังคา" แล้วจิ้มลงบนแผนที่ได้เลยครับ</td></tr>`
+        : items.map((it, idx) => `<tr class="border-b"><td class="p-2 border text-center font-bold">${idx+1}</td><td class="p-2 border font-semibold text-blue-900">${escapeHtml(it.zone)}</td><td class="p-2 border font-semibold">${escapeHtml(it.name)}</td><td class="p-2 border text-slate-600">${escapeHtml(it.school)}</td><td class="p-2 border">${escapeHtml(it.teacher)}</td><td class="p-2 border text-center font-bold">${it.grade==="UNVISITED"?"รอสำรวจ":it.grade}</td><td class="p-2 border text-center no-print">${it.isPin ? `<select onchange="setPinGrade('${it.id}', this.value)" class="border rounded px-1 py-0.5 text-xs mr-1"><option value="UNVISITED" ${it.grade==="UNVISITED"?"selected":""}>รอสำรวจ</option><option value="A" ${it.grade==="A"?"selected":""}>A</option><option value="B" ${it.grade==="B"?"selected":""}>B</option><option value="C" ${it.grade==="C"?"selected":""}>C</option></select><button onclick="deletePin('${it.id}')" class="bg-rose-100 text-rose-800 text-xs px-1.5 py-0.5 rounded">ลบ</button>` : `<span class="text-slate-400 text-[11px]">เคสหลัก</span>`}</td></tr>`).join("");
     }
 
     async function nextCaseCode() {
       if (!isOnline || !db) return "ST-" + String(cases.length + 1).padStart(3, "0");
       const ref = db.collection("bansithan_meta").doc("case_counter");
-      const n = await db.runTransaction(async tx => {
-        const snap = await tx.get(ref);
-        const cur = snap.exists ? (snap.data().seq || 0) : cases.length;
-        const next = cur + 1;
-        tx.set(ref, { seq: next }, { merge: true });
-        return next;
-      });
+      const n = await db.runTransaction(async tx => { const s = await tx.get(ref); const next = (s.exists ? (s.data().seq || 0) : cases.length) + 1; tx.set(ref, { seq: next }, { merge: true }); return next; });
       return "ST-" + String(n).padStart(3, "0");
     }
 
@@ -534,222 +544,73 @@
       e.preventDefault();
       const editId = document.getElementById("edit-id").value;
       if (editId && !requireAdmin()) return;
-      const payload = {
-        name: document.getElementById("f-name").value.trim(),
-        school: document.getElementById("f-school").value.trim(),
-        phone: document.getElementById("f-phone").value.trim(),
-        village: normalizeVillage(document.getElementById("f-village").value),
-        grade: document.getElementById("f-grade").value,
-        status: document.getElementById("f-status").value,
-        teacher: document.getElementById("f-teacher").value,
-        lat: document.getElementById("f-lat").value.trim(),
-        lng: document.getElementById("f-lng").value.trim(),
-        note: document.getElementById("f-note").value.trim(),
-        updatedAt: Date.now()
-      };
+      const payload = { name: document.getElementById("f-name").value.trim(), school: document.getElementById("f-school").value.trim(), phone: document.getElementById("f-phone").value.trim(), village: normalizeVillage(document.getElementById("f-village").value), zone: document.getElementById("f-zone").value.trim(), grade: document.getElementById("f-grade").value, status: document.getElementById("f-status").value, teacher: document.getElementById("f-teacher").value, lat: document.getElementById("f-lat").value.trim(), lng: document.getElementById("f-lng").value.trim(), note: document.getElementById("f-note").value.trim(), updatedAt: Date.now() };
       const docId = editId || ("case_" + Date.now());
       if (!editId) { payload.code = await nextCaseCode(); payload.createdAt = Date.now(); }
-      if (isOnline && db) {
-        await db.collection(COL_CASES).doc(docId).set(payload, { merge: true });
-      } else {
-        const exists = cases.some(c => c.id === docId);
-        cases = exists ? cases.map(c => c.id === docId ? { ...c, ...payload } : c) : [{ id: docId, ...payload }, ...cases];
-        localStorage.setItem("bansithan_cases_v2", JSON.stringify(cases));
-        syncQueue.push({ col: COL_CASES, docId, data: payload });
-        localStorage.setItem("bansithan_sync_queue_v1", JSON.stringify(syncQueue));
-        renderAll();
-      }
+      if (isOnline && db) await db.collection(COL_CASES).doc(docId).set(payload, { merge: true });
+      else { const ex = cases.some(c => c.id === docId); cases = ex ? cases.map(c => c.id === docId ? { ...c, ...payload } : c) : [{ id: docId, ...payload }, ...cases]; localStorage.setItem("bansithan_cases_v2", JSON.stringify(cases)); syncQueue.push({ col: COL_CASES, docId, data: payload }); localStorage.setItem("bansithan_sync_queue_v1", JSON.stringify(syncQueue)); renderAll(); }
       resetForm(); showToast("บันทึกเคสเรียบร้อย ✓", "bg-emerald-600");
     }
 
     function editCase(id) {
       if (!requireAdmin()) return;
       const c = cases.find(x => x.id === id); if (!c) return;
-      document.getElementById("edit-id").value = c.id;
-      document.getElementById("f-name").value = c.name || "";
-      document.getElementById("f-school").value = c.school || "";
-      document.getElementById("f-phone").value = c.phone || "";
-      document.getElementById("f-village").value = normalizeVillage(c.village);
-      document.getElementById("f-grade").value = c.grade || "";
-      document.getElementById("f-status").value = c.status || "1";
-      document.getElementById("f-teacher").value = c.teacher || teachersList[0];
-      document.getElementById("f-lat").value = c.lat || "";
-      document.getElementById("f-lng").value = c.lng || "";
-      document.getElementById("f-note").value = c.note || "";
+      document.getElementById("edit-id").value = c.id; document.getElementById("f-name").value = c.name || ""; document.getElementById("f-school").value = c.school || ""; document.getElementById("f-phone").value = c.phone || ""; document.getElementById("f-village").value = normalizeVillage(c.village); document.getElementById("f-zone").value = c.zone || ""; document.getElementById("f-grade").value = c.grade || ""; document.getElementById("f-status").value = c.status || "1"; document.getElementById("f-teacher").value = c.teacher || teachersList[0]; document.getElementById("f-lat").value = c.lat || ""; document.getElementById("f-lng").value = c.lng || ""; document.getElementById("f-note").value = c.note || "";
       switchTab("cases");
     }
-    async function deleteCase(id) {
-      if (!requireAdmin() || !confirm("ยืนยันลบเคสนี้?")) return;
-      if (isOnline && db) await db.collection(COL_CASES).doc(id).delete();
-      else { cases = cases.filter(c => c.id !== id); localStorage.setItem("bansithan_cases_v2", JSON.stringify(cases)); renderAll(); }
-    }
+    async function deleteCase(id) { if (!requireAdmin() || !confirm("ยืนยันลบเคสนี้?")) return; if (isOnline && db) await db.collection(COL_CASES).doc(id).delete(); else { cases = cases.filter(c => c.id !== id); localStorage.setItem("bansithan_cases_v2", JSON.stringify(cases)); renderAll(); } }
     function resetForm() { document.getElementById("case-form").reset(); document.getElementById("edit-id").value = ""; }
-
-    function getGPS() { navigator.geolocation?.getCurrentPosition(p => { f_lat.value = p.coords.latitude.toFixed(6); f_lng.value = p.coords.longitude.toFixed(6); }); }
+    function getGPS() { navigator.geolocation?.getCurrentPosition(p => { document.getElementById("f-lat").value = p.coords.latitude.toFixed(6); document.getElementById("f-lng").value = p.coords.longitude.toFixed(6); }); }
     function getAttGPS() { navigator.geolocation?.getCurrentPosition(p => { document.getElementById("att-lat").value = p.coords.latitude.toFixed(6); document.getElementById("att-lng").value = p.coords.longitude.toFixed(6); }); }
 
     async function saveAttendance(e) {
       e.preventDefault();
       const now = new Date();
-      const rec = {
-        teacher: document.getElementById("att-teacher").value,
-        type: document.getElementById("att-type").value,
-        area: document.getElementById("att-area").value,
-        lat: document.getElementById("att-lat").value.trim(),
-        lng: document.getElementById("att-lng").value.trim(),
-        note: document.getElementById("att-note").value.trim(),
-        timeText: now.toLocaleString("th-TH"),
-        dateKey: now.toISOString().slice(0, 10),
-        timestamp: Date.now()
-      };
+      const rec = { teacher: document.getElementById("att-teacher").value, type: document.getElementById("att-type").value, area: document.getElementById("att-area").value, lat: document.getElementById("att-lat").value.trim(), lng: document.getElementById("att-lng").value.trim(), note: document.getElementById("att-note").value.trim(), timeText: now.toLocaleString("th-TH"), dateKey: now.toISOString().slice(0, 10), timestamp: Date.now() };
       const id = "att_" + Date.now();
       if (isOnline && db) await db.collection(COL_ATT).doc(id).set(rec);
-      else {
-        attendanceLogs.unshift({ id, ...rec });
-        localStorage.setItem("bansithan_attendance_v1", JSON.stringify(attendanceLogs));
-        syncQueue.push({ col: COL_ATT, docId: id, data: rec });
-        localStorage.setItem("bansithan_sync_queue_v1", JSON.stringify(syncQueue));
-        renderAttendance(); renderDirectorReport();
-      }
-      document.getElementById("att-note").value = "";
-      showToast("เช็กอิน GPS สำเร็จ ✓", "bg-emerald-600");
-    }
-
-    function initVillageMap() {
-      if (vMap || typeof L === "undefined") return;
-      const v = villages.find(x => x.name === activeVillageName) || villages[0];
-      vMap = L.map("village-map").setView(v.center, v.zoom);
-      vSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 }).addTo(vMap);
-      vOsm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 });
-      vLayerGroup = L.layerGroup().addTo(vMap);
-      vMap.on("click", async e => {
-        if (!villagePinMode) return;
-        const name = prompt(`ปักหมุดหลังคาใน ${activeVillageName}:`, "หลังคารอสำรวจ");
-        if (!name) return;
-        const pin = {
-          code: "WAIT", village: activeVillageName, name: name.trim(), school: "-",
-          teacher: document.getElementById("att-teacher")?.value || "รอจัดทีม",
-          grade: "UNVISITED", lat: +e.latlng.lat.toFixed(6), lng: +e.latlng.lng.toFixed(6), createdAt: Date.now()
-        };
-        const id = "vp_" + Date.now();
-        if (isOnline && db) await db.collection(COL_PINS).doc(id).set(pin);
-        else {
-          villagePins.unshift({ id, ...pin });
-          localStorage.setItem("bansithan_village_pins_v1", JSON.stringify(villagePins));
-          syncQueue.push({ col: COL_PINS, docId: id, data: pin });
-          localStorage.setItem("bansithan_sync_queue_v1", JSON.stringify(syncQueue));
-          renderVillageView();
-        }
-      });
-    }
-    function setMapLayer(t) { initVillageMap(); vMap.removeLayer(vSat); vMap.removeLayer(vOsm); (t === "osm" ? vOsm : vSat).addTo(vMap); }
-    function toggleVillagePin() { villagePinMode = !villagePinMode; document.getElementById("village-pin-btn").textContent = villagePinMode ? "กำลังจิ้ม (กดปิด)" : "+ ปักหมุดหลังคา"; }
-    function selectVillageMap(name) { activeVillageName = name; const v = villages.find(x => x.name === name); initVillageMap(); if (v) vMap.setView(v.center, v.zoom); renderVillageView(); }
-    async function setCurrentVillageCenter() {
-      if (!requireAdmin() || !vMap) return;
-      const c = vMap.getCenter();
-      villages = villages.map(v => v.name === activeVillageName ? { ...v, center: [+c.lat.toFixed(6), +c.lng.toFixed(6)] } : v);
-      localStorage.setItem("bansithan_villages_v1", JSON.stringify(villages));
-      if (isOnline && db) await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true });
-      renderVillageView(); showToast(`อัปเดตจุดศูนย์กลาง ${activeVillageName} แล้ว ✓`, "bg-indigo-600");
-    }
-    function getVillageItems(name) {
-      const fromCases = cases.filter(c => normalizeVillage(c.village) === name && c.lat && c.lng).map(c => ({ id: c.id, code: c.code || "-", name: c.name, school: c.school || "-", teacher: c.teacher || "-", grade: c.grade || "UNVISITED", lat: +c.lat, lng: +c.lng, isPin: false }));
-      const fromPins = villagePins.filter(p => normalizeVillage(p.village) === name).map(p => ({ ...p, isPin: true }));
-      return [...fromPins, ...fromCases];
-    }
-    async function deleteVillagePin(id) {
-      if (!requireAdmin()) return;
-      if (isOnline && db) await db.collection(COL_PINS).doc(id).delete();
-      else { villagePins = villagePins.filter(p => p.id !== id); localStorage.setItem("bansithan_village_pins_v1", JSON.stringify(villagePins)); renderVillageView(); }
-    }
-    function renderVillageView() {
-      document.getElementById("village-selector-bar").innerHTML = villages.map(v => `<button type="button" onclick="selectVillageMap('${escapeHtml(v.name)}')" class="px-4 py-2 rounded-xl text-sm font-bold border ${v.name === activeVillageName ? "bg-[#1e3a8a] text-white" : "bg-slate-50 text-slate-700"}">${escapeHtml(v.name)} (${getVillageItems(v.name).length})</button>`).join("");
-      const vInfo = villages.find(x => x.name === activeVillageName) || villages[0];
-      const items = getVillageItems(activeVillageName);
-      document.getElementById("village-subtitle").textContent = `ศูนย์กลาง ${activeVillageName}: ${vInfo.center[0]}, ${vInfo.center[1]} (อ้างอิงเบื้องต้น/ปรับได้)`;
-      document.getElementById("village-table-title").textContent = `รายชื่อและหมุดใน ${activeVillageName} (${items.length} จุด)`;
-      document.getElementById("v-stat-total").textContent = items.length;
-      document.getElementById("v-stat-a").textContent = items.filter(x => x.grade === "A").length;
-      document.getElementById("v-stat-b").textContent = items.filter(x => x.grade === "B").length;
-      document.getElementById("v-stat-c").textContent = items.filter(x => x.grade === "C").length;
-      document.getElementById("v-stat-u").textContent = items.filter(x => !["A","B","C"].includes(x.grade)).length;
-      if (vLayerGroup) {
-        vLayerGroup.clearLayers();
-        const col = { A:"#16a34a", B:"#2563eb", C:"#d97706", UNVISITED:"#64748b" };
-        L.circleMarker(vInfo.center, { radius: 9, color:"#fff", weight:3, fillColor:"#7c3aed", fillOpacity:1 }).bindPopup(`ศูนย์กลาง ${escapeHtml(activeVillageName)}`).addTo(vLayerGroup);
-        items.forEach(it => L.circleMarker([it.lat, it.lng], { radius: 7, color:"#fff", weight:2, fillColor:col[it.grade]||"#64748b", fillOpacity:1 }).bindPopup(`<b>${escapeHtml(it.code)} ${escapeHtml(it.name)}</b><br>เกรด ${escapeHtml(it.grade)}`).addTo(vLayerGroup));
-      }
-      document.getElementById("village-table-body").innerHTML = items.map(it => `<tr class="border-b"><td class="p-2.5 font-mono text-xs">${escapeHtml(it.code)}</td><td class="p-2.5 font-semibold">${escapeHtml(it.name)}</td><td class="p-2.5">${escapeHtml(it.school)}</td><td class="p-2.5 text-xs">${escapeHtml(it.teacher)}</td><td class="p-2.5 text-center font-bold">${escapeHtml(it.grade)}</td><td class="p-2.5 text-xs"><a href="https://www.google.com/maps?q=${it.lat},${it.lng}" target="_blank" class="text-sky-700 underline">${it.lat}, ${it.lng}</a></td><td class="p-2.5 text-center">${it.isPin ? `<button onclick="deleteVillagePin('${it.id}')" class="bg-rose-100 text-rose-800 text-xs px-2 py-1 rounded">ลบ</button>` : `<button onclick="editCase('${it.id}')" class="bg-amber-100 text-amber-900 text-xs px-2 py-1 rounded">แก้ไข</button>`}</td></tr>`).join("");
+      else { attendanceLogs.unshift({ id, ...rec }); localStorage.setItem("bansithan_attendance_v1", JSON.stringify(attendanceLogs)); syncQueue.push({ col: COL_ATT, docId: id, data: rec }); localStorage.setItem("bansithan_sync_queue_v1", JSON.stringify(syncQueue)); renderAttendance(); renderDirectorReport(); }
+      document.getElementById("att-note").value = ""; showToast("เช็กอิน GPS สำเร็จ ✓", "bg-emerald-600");
     }
 
     function renderDirectorReport() {
-      const scope = document.getElementById("dir-scope")?.value || "today";
-      const vFilter = document.getElementById("dir-village")?.value || "ALL";
-      const todayKey = new Date().toISOString().slice(0, 10);
-      const cFiltered = cases.filter(c => {
-        const vOk = vFilter === "ALL" || normalizeVillage(c.village) === vFilter;
-        const dOk = scope === "all" || new Date(c.createdAt || c.updatedAt || 0).toISOString().slice(0, 10) === todayKey;
-        return vOk && dOk;
-      });
-      const aFiltered = attendanceLogs.filter(r => scope === "all" || (r.dateKey || new Date(r.timestamp||0).toISOString().slice(0,10)) === todayKey);
-      const pFiltered = villagePins.filter(p => vFilter === "ALL" || normalizeVillage(p.village) === vFilter);
-
+      const scope = document.getElementById("dir-scope")?.value || "today", vFilter = document.getElementById("dir-village")?.value || "ALL", todayKey = new Date().toISOString().slice(0, 10);
+      const cF = cases.filter(c => (vFilter === "ALL" || normalizeVillage(c.village) === vFilter) && (scope === "all" || new Date(c.createdAt || c.updatedAt || 0).toISOString().slice(0, 10) === todayKey));
+      const aF = attendanceLogs.filter(r => scope === "all" || (r.dateKey || new Date(r.timestamp||0).toISOString().slice(0,10)) === todayKey);
       document.getElementById("dir-date-label").textContent = `${scope === "today" ? "วันนี้" : "สะสม"} · ${new Date().toLocaleDateString("th-TH")}`;
-      document.getElementById("dir-total").textContent = cFiltered.length;
-      document.getElementById("dir-a").textContent = cFiltered.filter(c => c.grade === "A").length;
-      document.getElementById("dir-bc").textContent = cFiltered.filter(c => c.grade === "B" || c.grade === "C").length;
-      document.getElementById("dir-att").textContent = aFiltered.length;
-      document.getElementById("dir-pins").textContent = pFiltered.length;
-
-      document.getElementById("dir-villages-grid").innerHTML = villages.map(v => `<div class="p-2.5 rounded-lg bg-slate-50 border"><div class="font-bold">${escapeHtml(v.name)}</div><div>เคส: <b>${cases.filter(c => normalizeVillage(c.village) === v.name).length}</b> · หมุด: <b>${villagePins.filter(p => normalizeVillage(p.village) === v.name).length}</b></div></div>`).join("");
-
-      const map = {};
-      const ensure = t => map[t || "ไม่ระบุ"] ||= { total:0, A:0, B:0, C:0, enrolled:0, att:0, lastTs:0, lastMove:"-" };
-      cFiltered.forEach(c => { const s = ensure(c.teacher); s.total++; if(c.grade==="A")s.A++; if(c.grade==="B")s.B++; if(c.grade==="C")s.C++; if(c.status==="3")s.enrolled++; });
-      aFiltered.forEach(r => { const s = ensure(r.teacher); s.att++; const ts = r.timestamp || 0; if (ts >= s.lastTs) { s.lastTs = ts; s.lastMove = `${r.type || "ลงชื่อ"} · ${r.area || ""} (${r.timeText || ""})`; } });
-
-      document.getElementById("dir-teachers-body").innerHTML = Object.entries(map).sort((a,b)=>(b[1].total+b[1].att)-(a[1].total+a[1].att)).map(([t,s]) =>
-        `<tr><td class="p-2 border">${escapeHtml(t)}</td><td class="p-2 border text-center font-bold">${s.total}</td><td class="p-2 border text-center text-emerald-700 font-bold">${s.A}</td><td class="p-2 border text-center">${s.B}</td><td class="p-2 border text-center">${s.C}</td><td class="p-2 border text-center">${s.enrolled}</td><td class="p-2 border text-center text-indigo-700 font-bold">${s.att}</td><td class="p-2 border text-slate-600">${escapeHtml(s.lastMove)}</td></tr>`
-      ).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-400">ไม่มีข้อมูลในช่วงที่เลือก</td></tr>`;
+      document.getElementById("dir-total").textContent = cF.length; document.getElementById("dir-a").textContent = cF.filter(c=>c.grade==="A").length; document.getElementById("dir-bc").textContent = cF.filter(c=>c.grade==="B"||c.grade==="C").length; document.getElementById("dir-att").textContent = aF.length; document.getElementById("dir-pins").textContent = villagePins.filter(p => vFilter === "ALL" || normalizeVillage(p.village) === vFilter).length;
+      document.getElementById("dir-villages-grid").innerHTML = villages.map(v => `<div class="p-2 rounded-lg bg-slate-50 border"><b>${escapeHtml(v.name)}</b><div>เคส: ${cases.filter(c=>normalizeVillage(c.village)===v.name).length} | หมุด: ${villagePins.filter(p=>normalizeVillage(p.village)===v.name).length}</div></div>`).join("");
+      const m = {}; const ensure = t => m[t || "ไม่ระบุ"] ||= { t:0, A:0, B:0, C:0, e:0, att:0, ts:0, last:"-" };
+      cF.forEach(c => { const s = ensure(c.teacher); s.t++; if(c.grade==="A")s.A++; if(c.grade==="B")s.B++; if(c.grade==="C")s.C++; if(c.status==="3")s.e++; });
+      aF.forEach(r => { const s = ensure(r.teacher); s.att++; if((r.timestamp||0)>=s.ts){ s.ts=r.timestamp||0; s.last=`${r.type} · ${r.area} (${r.timeText})`; } });
+      document.getElementById("dir-teachers-body").innerHTML = Object.entries(m).map(([k,s]) => `<tr><td class="p-2 border">${escapeHtml(k)}</td><td class="p-2 border text-center font-bold">${s.t}</td><td class="p-2 border text-center text-emerald-700 font-bold">${s.A}</td><td class="p-2 border text-center">${s.B}</td><td class="p-2 border text-center">${s.C}</td><td class="p-2 border text-center">${s.e}</td><td class="p-2 border text-center text-indigo-700 font-bold">${s.att}</td><td class="p-2 border">${escapeHtml(s.last)}</td></tr>`).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-400">ไม่มีข้อมูล</td></tr>`;
     }
 
-    function copyDirectorBrief() {
-      const txt = `รายงาน ผอ. ปณิธาน กมลเศษ\nเคสทั้งหมด: ${cases.length} | เกรด A: ${cases.filter(c=>c.grade==="A").length} | สมัครแล้ว: ${cases.filter(c=>c.status==="3").length} | เช็กอิน GPS: ${attendanceLogs.length}`;
-      navigator.clipboard.writeText(txt).then(() => showToast("คัดลอกสรุปแล้ว ✓", "bg-emerald-600"));
-    }
-
+    function copyDirectorBrief() { navigator.clipboard.writeText(`รายงาน ผอ. ปณิธาน กมลเศษ\nเคสทั้งหมด: ${cases.length} | A: ${cases.filter(c=>c.grade==="A").length} | สมัครแล้ว: ${cases.filter(c=>c.status==="3").length} | GPS: ${attendanceLogs.length}`).then(() => showToast("คัดลอกสรุปแล้ว ✓", "bg-emerald-600")); }
     function renderAll() {
-      updateQueueLabel();
       const gA = cases.filter(c=>c.grade==="A").length, gB = cases.filter(c=>c.grade==="B").length, gC = cases.filter(c=>c.grade==="C").length;
-      document.getElementById("stat-total").textContent = cases.length;
-      document.getElementById("stat-graded").textContent = gA + gB + gC;
-      document.getElementById("stat-grades-detail").textContent = `กลุ่ม A: ${gA} | B: ${gB} | C: ${gC}`;
-      document.getElementById("stat-enrolled").textContent = cases.filter(c=>c.status==="3").length;
+      document.getElementById("stat-total").textContent = cases.length; document.getElementById("stat-graded").textContent = gA + gB + gC; document.getElementById("stat-grades-detail").textContent = `A: ${gA} | B: ${gB} | C: ${gC}`; document.getElementById("stat-enrolled").textContent = cases.filter(c=>c.status==="3").length;
       document.getElementById("stat-villages").textContent = villages.map(v=>`${v.name.replace("บ้าน","")}:${cases.filter(c=>normalizeVillage(c.village)===v.name).length}`).join(" · ");
+      document.getElementById("stat-queue").textContent = `คิวรอซิงก์: ${syncQueue.length}`;
       document.getElementById("dashboard-recent-body").innerHTML = cases.slice(0,10).map(c => `<tr class="border-b"><td class="p-3 font-mono text-xs">${escapeHtml(c.code)}</td><td class="p-3 font-semibold">${escapeHtml(c.name)}</td><td class="p-3">${escapeHtml(c.school)}</td><td class="p-3">${escapeHtml(normalizeVillage(c.village))}</td><td class="p-3 text-center font-bold">${escapeHtml(c.grade||"-")}</td><td class="p-3">${escapeHtml(c.status)}</td><td class="p-3">${escapeHtml(c.teacher)}</td></tr>`).join("");
-      renderCases(); renderTeachers(); renderDirectorReport();
+      renderCases(); renderTeachers(); renderDirectorReport(); renderVillageView();
     }
-    function renderCases() {
-      const q = (document.getElementById("search-input")?.value || "").toLowerCase();
-      document.getElementById("cases-table-body").innerHTML = cases.filter(c => `${c.code} ${c.name} ${c.village} ${c.teacher}`.toLowerCase().includes(q)).map(c => `<tr class="border-b"><td class="p-2.5 font-mono text-xs">${escapeHtml(c.code)}</td><td class="p-2.5 font-semibold">${escapeHtml(c.name)} <span class="text-xs text-slate-500">(${escapeHtml(normalizeVillage(c.village))})</span></td><td class="p-2.5 text-center font-bold">${escapeHtml(c.grade||"-")}</td><td class="p-2.5">${escapeHtml(c.status)}</td><td class="p-2.5 text-center space-x-1"><button onclick="editCase('${c.id}')" class="bg-amber-100 px-2 py-1 rounded text-xs">แก้</button><button onclick="deleteCase('${c.id}')" class="bg-rose-100 px-2 py-1 rounded text-xs">ลบ</button></td></tr>`).join("");
-    }
-    function renderTeachers() {
-      const m = {};
-      cases.forEach(c => { const s = m[c.teacher||"ไม่ระบุ"] ||= {t:0,A:0,B:0,C:0,e:0}; s.t++; if(c.grade==="A")s.A++; if(c.grade==="B")s.B++; if(c.grade==="C")s.C++; if(c.status==="3")s.e++; });
-      document.getElementById("teachers-table-body").innerHTML = Object.entries(m).map(([k,s]) => `<tr class="border-b"><td class="p-3">${escapeHtml(k)}</td><td class="p-3 text-center font-bold">${s.t}</td><td class="p-3 text-center">${s.A}</td><td class="p-3 text-center">${s.B}</td><td class="p-3 text-center">${s.C}</td><td class="p-3 text-center">${s.e}</td></tr>`).join("");
-    }
-    function renderAttendance() {
-      document.getElementById("attendance-table-body").innerHTML = attendanceLogs.slice(0,40).map(r => `<tr class="border-b"><td class="p-2.5 text-xs">${escapeHtml(r.timeText)}</td><td class="p-2.5 font-semibold">${escapeHtml(r.teacher)}</td><td class="p-2.5">${escapeHtml(r.type)}</td><td class="p-2.5 text-xs">${escapeHtml(r.area)}</td></tr>`).join("");
-    }
-    function exportCSV() { downloadBlob("\ufeff" + [["รหัส","ชื่อ","หมู่บ้าน","เกรด","สถานะ","ครู"], ...cases.map(c=>[c.code,c.name,c.village,c.grade,c.status,c.teacher])].map(r=>r.map(v=>`"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n"), "cases.csv", "text/csv;charset=utf-8"); }
+    function renderCases() { const q = (document.getElementById("search-input")?.value || "").toLowerCase(); document.getElementById("cases-table-body").innerHTML = cases.filter(c => `${c.code} ${c.name} ${c.village} ${c.zone} ${c.teacher}`.toLowerCase().includes(q)).map(c => `<tr class="border-b"><td class="p-2.5 font-mono text-xs">${escapeHtml(c.code)}</td><td class="p-2.5 font-semibold">${escapeHtml(c.name)} <span class="text-xs text-slate-500">(${escapeHtml(normalizeVillage(c.village))}${c.zone?` · ${escapeHtml(c.zone)}`:""})</span></td><td class="p-2.5 text-center font-bold">${escapeHtml(c.grade||"-")}</td><td class="p-2.5">${escapeHtml(c.status)}</td><td class="p-2.5 text-center space-x-1"><button onclick="editCase('${c.id}')" class="bg-amber-100 px-2 py-1 rounded text-xs">แก้</button><button onclick="deleteCase('${c.id}')" class="bg-rose-100 px-2 py-1 rounded text-xs">ลบ</button></td></tr>`).join(""); }
+    function renderTeachers() { const m = {}; cases.forEach(c => { const s = m[c.teacher||"ไม่ระบุ"] ||= {t:0,A:0,B:0,C:0,e:0}; s.t++; if(c.grade==="A")s.A++; if(c.grade==="B")s.B++; if(c.grade==="C")s.C++; if(c.status==="3")s.e++; }); document.getElementById("teachers-table-body").innerHTML = Object.entries(m).map(([k,s]) => `<tr class="border-b"><td class="p-3">${escapeHtml(k)}</td><td class="p-3 text-center font-bold">${s.t}</td><td class="p-3 text-center">${s.A}</td><td class="p-3 text-center">${s.B}</td><td class="p-3 text-center">${s.C}</td><td class="p-3 text-center">${s.e}</td></tr>`).join(""); }
+    function renderAttendance() { document.getElementById("attendance-table-body").innerHTML = attendanceLogs.slice(0,40).map(r => `<tr class="border-b"><td class="p-2.5 text-xs">${escapeHtml(r.timeText)}</td><td class="p-2.5 font-semibold">${escapeHtml(r.teacher)}</td><td class="p-2.5">${escapeHtml(r.type)}</td><td class="p-2.5 text-xs">${escapeHtml(r.area)}</td></tr>`).join(""); }
+    function exportCSV() { downloadBlob("\ufeff" + [["รหัส","ชื่อ","หมู่บ้าน","โซน","เกรด","สถานะ","ครู"], ...cases.map(c=>[c.code,c.name,c.village,c.zone,c.grade,c.status,c.teacher])].map(r=>r.map(v=>`"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n"), "cases.csv", "text/csv;charset=utf-8"); }
     function exportAttendanceCSV() { downloadBlob("\ufeff" + [["เวลา","ครู","รายการ","พื้นที่"], ...attendanceLogs.map(r=>[r.timeText,r.teacher,r.type,r.area])].map(r=>r.map(v=>`"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n"), "attendance.csv", "text/csv;charset=utf-8"); }
-    function exportJSON() { downloadBlob(JSON.stringify(cases, null, 2), "backup.json", "application/json"); }
-    function importJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { cases = JSON.parse(r.result); localStorage.setItem("bansithan_cases_v2", JSON.stringify(cases)); renderAll(); }; r.readAsText(f); }
+    function exportJSON() { downloadBlob(JSON.stringify({ cases, villagePins, villages }, null, 2), "backup_bansithan.json", "application/json"); }
+    function importJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const d = JSON.parse(r.result); if (Array.isArray(d)) cases = d; else { if (d.cases) cases = d.cases; if (d.villagePins) villagePins = d.villagePins; if (d.villages) villages = d.villages; } renderAll(); }; r.readAsText(f); }
     function downloadSlipDoc() { downloadBlob("\ufeff" + document.getElementById("slip-content").outerHTML, "slip.doc", "application/msword"); }
     function downloadBlob(c, n, t) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([c], {type:t})); a.download = n; a.click(); }
 
-    updatePinBadge(); populateTeachers(); initFirebase(); renderAll(); renderAttendance();
+    populateTeachers();
+    initVillageMap();
+    applyVillageBounds(villages[0]);
+    initFirebase();
+    renderAll();
+    renderAttendance();
   </script>
 </body>
 </html>
