@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่รวม ผอ. บ้านสีฐาน &amp; บ้านโคกสี</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { margin: 0; font-family: "Sarabun", system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }
+    .wrap { max-width: 1280px; margin: 16px auto; padding: 0 14px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    #map { width: 100%; height: 520px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+    th { background: #f8fafc; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; }
+    .kpi b { font-size: 20px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="kpis">
+      <div class="kpi">รวมทั้งหมด<b id="kTotal">0</b></div>
+      <div class="kpi">เกรด A (เขียว)<b id="kA" style="color:#16a34a;">0</b></div>
+      <div class="kpi">เกรด B (น้ำเงิน)<b id="kB" style="color:#2563eb;">0</b></div>
+      <div class="kpi">เกรด C (ส้ม)<b id="kC" style="color:#d97706;">0</b></div>
+      <div class="kpi">ยังไม่เข้า (เทา)<b id="kU" style="color:#64748b;">0</b></div>
+      <div class="kpi">รหัสซ้ำ<b id="kDup" style="color:#dc2626;font-size:15px;">-</b></div>
+    </div>
+
+    <div class="card">
+      <div class="bar">
+        <button onclick="setLayer('sat')">ภาพถ่ายดาวเทียม</button>
+        <button onclick="setLayer('osm')">แผนที่ถนน</button>
+        <button id="pinBtn" onclick="togglePin()">+ ปักหมุดหลังคาที่ยังไม่เข้า</button>
+        <select id="gradeFilter" onchange="render()">
+          <option value="ALL">ทุกเกรด/สถานะ</option>
+          <option value="A">เกรด A</option>
+          <option value="B">เกรด B</option>
+          <option value="C">เกรด C</option>
+          <option value="UNVISITED">ยังไม่เข้า</option>
+          <option value="DUP">รหัสซ้ำ</option>
+        </select>
+        <a href="./" style="margin-left:auto;">← กลับหน้าหลักระบบ</a>
+      </div>
+      <div id="map"></div>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>รหัส</th><th>ชื่อ/จุดสังเกต</th><th>ชั้น</th><th>ครู</th><th>เกรด</th><th>พิกัด</th><th>เปลี่ยนเกรด</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const HUB = [16.2450, 103.6810];
+    const GRADE_COLOR = { A: '#16a34a', B: '#2563eb', C: '#d97706', UNVISITED: '#64748b' };
+    const SEED = [
+      { id:'s1', code:'ST-008', name:'น้องฝน', grade:'ป.4', teacher:'นาย สุรสิทธิ์ พลเยี่ยม', interestGrade:'B', lat:16.254770, lng:103.679033 },
+      { id:'s2', code:'ST-009', name:'น้องจีต้อน ,น้ำผึ้ง', grade:'ป.4,ป.3', teacher:'นาย สุรสิทธิ์ พลเยี่ยม', interestGrade:'B', lat:16.254499, lng:103.679407 },
+      { id:'s3', code:'ST-005', name:'น้องพีเค น้องมีคุณ', grade:'อนุบาล-ป.3', teacher:'นาย เปรม เยาวไชย', interestGrade:'B', lat:16.253002, lng:103.679744 },
+      { id:'s4', code:'ST-006', name:'น้องอันดา', grade:'ป.4', teacher:'นาย เปรม เยาวไชย', interestGrade:'B', lat:16.252414, lng:103.679516 },
+      { id:'s5', code:'ST-007', name:'พ่อน้องใหม่', grade:'ป.6', teacher:'ณัฐชานันท์ กมลตรี', interestGrade:'B', lat:16.252287, lng:103.679775 },
+      { id:'s6', code:'ST-008', name:'น้องเบบี้', grade:'ป.2', teacher:'ณัฐชานันท์ กมลตรี', interestGrade:'B', lat:16.252037, lng:103.679324 },
+      { id:'s7', code:'ST-010', name:'น้องรับทรัพย์', grade:'ป.1', teacher:'นาย เปรม เยาวไชย', interestGrade:'B', lat:16.228546, lng:103.683898 },
+      { id:'s8', code:'ST-004', name:'น้ำอิง', grade:'ป.4', teacher:'น.ส. อารญา เณรคล้าย', interestGrade:'B', lat:16.227533, lng:103.681602 },
+      { id:'s9', code:'ST-003', name:'โนเบล', grade:'ป.4', teacher:'นางสาว อริชญา ศรีเสมอ', interestGrade:'B', lat:16.227497, lng:103.684077 },
+      { id:'s10', code:'ST-007', name:'น้องส้ม น้องไอคิว', grade:'ป.4-ป.1', teacher:'นาย เปรม เยาวไชย', interestGrade:'B', lat:16.227154, lng:103.685555 }
+    ];
+
+    let customPins = [];
+    try { customPins = JSON.parse(localStorage.getItem('bst_pins_v1') || '[]'); } catch (e) {}
+    let pinMode = false, map, group, sat, osm;
+
+    function init() {
+      if (map || typeof L === 'undefined') return;
+      map = L.map('map').setView(HUB, 14);
+      sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(map);
+      osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 });
+      group = L.layerGroup().addTo(map);
+      map.on('click', e => {
+        if (!pinMode) return;
+        const name = prompt('ชื่อบ้าน/จุดสังเกตที่ยังไม่เข้า:', 'หลังคารอสำรวจ');
+        if (!name) return;
+        customPins.unshift({ id:'u'+Date.now(), code:'WAIT', name, grade:'-', teacher:'รอจัดทีม', interestGrade:'UNVISITED', lat:+e.latlng.lat.toFixed(6), lng:+e.latlng.lng.toFixed(6) });
+        try { localStorage.setItem('bst_pins_v1', JSON.stringify(customPins)); } catch (err) {}
+        render();
+      });
+    }
+
+    function setLayer(t) {
+      init();
+      if (!map) return;
+      map.removeLayer(sat); map.removeLayer(osm);
+      (t === 'osm' ? osm : sat).addTo(map);
+    }
+
+    function togglePin() {
+      pinMode = !pinMode;
+      document.getElementById('pinBtn').textContent = pinMode ? 'กำลังจิ้มหลังคา (กดปิด)' : '+ ปักหมุดหลังคาที่ยังไม่เข้า';
+    }
+
+    function setGrade(id, g) {
+      const i = customPins.findIndex(x => x.id === id);
+      if (i >= 0) customPins[i].interestGrade = g;
+      else {
+        const base = SEED.find(x => x.id === id);
+        if (base) customPins.push({ ...base, interestGrade: g });
+      }
+      try { localStorage.setItem('bst_pins_v1', JSON.stringify(customPins)); } catch (err) {}
+      render();
+    }
+
+    function getAll() {
+      const mapById = new Map(SEED.map(x => [x.id, { ...x }]));
+      customPins.forEach(x => mapById.set(x.id, { ...x }));
+      const list = [...mapById.values()];
+      const counts = {};
+      list.forEach(x => { if (x.code && x.code !== 'WAIT') counts[x.code] = (counts[x.code] || 0) + 1; });
+      return list.map(x => ({ ...x, isDup: (counts[x.code] || 0) > 1 }));
+    }
+
+    function render() {
+      init();
+      const all = getAll();
+      kTotal.textContent = all.length;
+      kA.textContent = all.filter(x => x.interestGrade === 'A').length;
+      kB.textContent = all.filter(x => x.interestGrade === 'B').length;
+      kC.textContent = all.filter(x => x.interestGrade === 'C').length;
+      kU.textContent = all.filter(x => x.interestGrade === 'UNVISITED').length;
+      const dups = [...new Set(all.filter(x => x.isDup).map(x => x.code))];
+      kDup.textContent = dups.length ? dups.join(', ') : 'ไม่มี';
+
+      const f = gradeFilter.value;
+      const rows = all.filter(x => f==='ALL' || (f==='DUP' ? x.isDup : x.interestGrade===f));
+      const bounds = [HUB];
+      if (group) {
+        group.clearLayers();
+        L.circleMarker(HUB, { radius:11, color:'#fff', weight:3, fillColor:'#7c3aed', fillOpacity:1 }).bindPopup('เฮ้าท์ 96 ศูนย์กลาง').addTo(group);
+      }
+      tbody.innerHTML = '';
+      rows.forEach(r => {
+        const col = GRADE_COLOR[r.interestGrade] || '#64748b';
+        if (group) {
+          const icon = L.divIcon({
+            html: `<div style="width:24px;height:24px;border-radius:50%;background:${col};color:#fff;border:${r.isDup?3:2}px solid ${r.isDup?'#dc2626':'#fff'};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">${r.interestGrade==='UNVISITED'?'?':r.interestGrade}</div>`,
+            iconSize:[24,24], iconAnchor:[12,12]
+          });
+          L.marker([r.lat, r.lng], { icon }).bindPopup(`<b>${r.code} ${r.name}</b><br>เกรด: ${r.interestGrade}<br>ครู: ${r.teacher}`).addTo(group);
+          bounds.push([r.lat, r.lng]);
+        }
+        tbody.innerHTML += `<tr>
+          <td><b>${r.code}</b>${r.isDup?' (ซ้ำ)':''}</td><td>${r.name}</td><td>${r.grade}</td><td>${r.teacher}</td>
+          <td>${r.interestGrade}</td><td>${r.lat}, ${r.lng}</td>
+          <td><select onchange="setGrade('${r.id}',this.value)">
+            <option ${r.interestGrade==='A'?'selected':''}>A</option>
+            <option ${r.interestGrade==='B'?'selected':''}>B</option>
+            <option ${r.interestGrade==='C'?'selected':''}>C</option>
+            <option value="UNVISITED" ${r.interestGrade==='UNVISITED'?'selected':''}>ยังไม่เข้า</option>
+          </select></td>
+        </tr>`;
+      });
+      if (map && bounds.length > 1) map.fitBounds(bounds, { padding:[30,30] });
+    }
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
