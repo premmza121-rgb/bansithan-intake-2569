@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบรับสมัครนักเรียนพิเศษ &amp; แผนที่แยกเฉพาะหมู่บ้าน (PRO)</title>
+  <title>ระบบรับสมัครนักเรียนพิเศษ &amp; แผนที่แยกเฉพาะ 5 หมู่บ้าน (PRO)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -33,7 +33,7 @@
         <div>
           <h1 class="text-xl md:text-2xl font-bold">ระบบรับสมัครนักเรียนพิเศษ &amp; แผนที่แยกเฉพาะ 5 หมู่บ้าน (PRO)</h1>
           <div class="flex flex-wrap items-center gap-2 mt-1.5">
-            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-0.5 rounded-full">PRO v3.2</span>
+            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-0.5 rounded-full">PRO v3.3</span>
             <span id="sync-badge" class="bg-slate-600/80 text-white text-xs font-semibold px-3 py-0.5 rounded-full">กำลังเชื่อมต่อ...</span>
             <button type="button" onclick="toggleAdminPin()" id="pin-badge" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-0.5 rounded-full">🔒 โหมดทั่วไป</button>
           </div>
@@ -297,15 +297,17 @@
     const DEFAULT_VILLAGES = [
       { name: "บ้านสีถาน", center: [16.251644, 103.679654], zoom: 16, radius: 600 },
       { name: "บ้านโคกศรี", center: [16.311069, 103.685149], zoom: 16, radius: 600 },
-      { name: "บ้านดอนหวาย", center: [16.2390, 103.6750], zoom: 16, radius: 550 },
-      { name: "บ้านโนนเมือง", center: [16.2520, 103.6725], zoom: 16, radius: 550 },
-      { name: "บ้านแวง", center: [16.2335, 103.6895], zoom: 16, radius: 550 }
+      { name: "บ้านดอนหวาย", center: [16.251872, 103.662942], zoom: 16, radius: 600 },
+      { name: "บ้านโนนเมือง", center: [16.260434, 103.637773], zoom: 16, radius: 600 },
+      { name: "บ้านแวง", center: [16.225453, 103.662570], zoom: 16, radius: 600 }
     ];
     let villages = JSON.parse(localStorage.getItem("bansithan_villages_v2") || "null") || DEFAULT_VILLAGES.map(v => ({ ...v, center: [...v.center] }));
     const normalizeVillage = v => {
       const s = String(v || "").trim();
       if (s === "บ้านศรีฐาน" || s === "สีถาน") return "บ้านสีถาน";
       if (s === "บ้านโคกสี" || s === "โคกศรี") return "บ้านโคกศรี";
+      if (s === "บ้านดอนเมือง" || s === "โนนเมือง") return "บ้านโนนเมือง";
+      if (s === "บึงแวง" || s === "แวง") return "บ้านแวง";
       return s || "บ้านสีถาน";
     };
 
@@ -490,7 +492,7 @@
     }
     async function resetVillagesToPreset() {
       if (!requireAdmin()) return;
-      if (!confirm("ยืนยันรีเซ็ตพิกัดทั้ง 5 หมู่บ้านตามค่าล่าสุด (บ้านสีถาน / บ้านโคกศรี)?")) return;
+      if (!confirm("ยืนยันรีเซ็ตพิกัดทั้ง 5 หมู่บ้านตามค่ามาตรฐานล่าสุด?")) return;
       villages = DEFAULT_VILLAGES.map(v => ({ ...v, center: [...v.center] }));
       localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages));
       localStorage.setItem("bansithan_centers_locked_v1", "1");
@@ -498,7 +500,7 @@
       const vInfo = villages.find(x => x.name === activeVillageName) || villages[0];
       if (vMap) { vMap.setView(vInfo.center, vInfo.zoom || 16); applyVillageBounds(vInfo); vMap.invalidateSize(); }
       renderVillageView();
-      showToast("รีเซ็ตพิกัดหมู่บ้านตามค่าล่าสุดแล้ว ✓", "bg-emerald-600");
+      showToast("รีเซ็ตพิกัดทั้ง 5 หมู่บ้านตามค่ามาตรฐานแล้ว ✓", "bg-emerald-600");
     }
 
     function getVillageItems(name) {
