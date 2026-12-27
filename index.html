@@ -33,7 +33,7 @@
         <div>
           <h1 class="text-xl md:text-2xl font-bold">ระบบรับสมัครนักเรียนพิเศษ &amp; แผนที่แยกเฉพาะ 5 หมู่บ้าน (PRO)</h1>
           <div class="flex flex-wrap items-center gap-2 mt-1.5">
-            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-0.5 rounded-full">PRO v3.3</span>
+            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-0.5 rounded-full">PRO v3.4</span>
             <span id="sync-badge" class="bg-slate-600/80 text-white text-xs font-semibold px-3 py-0.5 rounded-full">กำลังเชื่อมต่อ...</span>
             <button type="button" onclick="toggleAdminPin()" id="pin-badge" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-0.5 rounded-full">🔒 โหมดทั่วไป</button>
           </div>
@@ -261,10 +261,26 @@
 
     <!-- ATTENDANCE -->
     <section id="tab-attendance" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border h-fit space-y-3">
-        <h2 class="text-lg font-bold">ลงชื่อปฏิบัติงาน (GPS)</h2>
+      <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border h-fit space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-lg font-bold">ลงชื่อปฏิบัติงาน (GPS)</h2>
+            <button type="button" onclick="toggleAddTeacherBox()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ เพิ่มชื่อครู</button>
+          </div>
+          <div id="add-teacher-box" class="hidden p-3 bg-blue-50 border border-blue-200 rounded-xl space-y-2 mb-3">
+            <div class="text-xs font-bold text-blue-900">เพิ่มรายชื่อคุณครูลงพื้นที่ใหม่ (ซิงก์ทุกเครื่อง)</div>
+            <input type="text" id="new-teacher-name" placeholder="เช่น นางสาว สมหญิง ใจดี (teacher35)" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
+            <div class="flex gap-2">
+              <button type="button" onclick="addNewTeacher()" class="flex-1 bg-blue-700 text-white text-xs font-bold py-2 rounded-lg">บันทึกชื่อครู</button>
+              <button type="button" onclick="toggleAddTeacherBox(false)" class="bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg">ยกเลิก</button>
+            </div>
+          </div>
+        </div>
         <form onsubmit="saveAttendance(event)" class="space-y-3">
-          <select id="att-teacher" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white teacher-select"></select>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">เลือกชื่อคุณครู</label>
+            <select id="att-teacher" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white teacher-select"></select>
+          </div>
           <div class="grid grid-cols-2 gap-2">
             <select id="att-type" class="border rounded-lg px-3 py-2 text-sm bg-white"><option value="เช็กอินเข้าพื้นที่">เช็กอินเข้าพื้นที่</option><option value="เช็กเอาต์ออกพื้นที่">เช็กเอาต์ออกพื้นที่</option></select>
             <select id="att-area" class="border rounded-lg px-3 py-2 text-sm bg-white"><option value="บ้านสีถาน">บ้านสีถาน</option><option value="บ้านโคกศรี">บ้านโคกศรี</option><option value="บ้านดอนหวาย">บ้านดอนหวาย</option><option value="บ้านโนนเมือง">บ้านโนนเมือง</option><option value="บ้านแวง">บ้านแวง</option></select>
@@ -275,9 +291,18 @@
           <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-lg">✅ บันทึกลงชื่อ</button>
         </form>
       </div>
-      <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border">
-        <div class="flex justify-between mb-3"><h2 class="text-lg font-bold">ประวัติการลงชื่อ</h2><button type="button" onclick="exportAttendanceCSV()" class="bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">ส่งออก CSV</button></div>
-        <div class="overflow-x-auto"><table class="w-full text-sm text-left border-collapse"><thead><tr class="bg-slate-800 text-white"><th class="p-2.5">วัน–เวลา</th><th class="p-2.5">ครู</th><th class="p-2.5">รายการ</th><th class="p-2.5">พื้นที่</th></tr></thead><tbody id="attendance-table-body"></tbody></table></div>
+      <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border space-y-5">
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <h2 class="text-base font-bold">รายชื่อคุณครูทั้งหมด (<span id="teacher-count-badge">0</span> คน)</h2>
+            <button type="button" onclick="resetTeachersDefault()" class="text-xs text-slate-500 underline">คืนค่ารายชื่อเริ่มต้น 31 คน</button>
+          </div>
+          <div id="teacher-roster-list" class="max-h-48 overflow-y-auto border rounded-xl p-2 bg-slate-50 space-y-1 text-xs"></div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-3"><h2 class="text-lg font-bold">ประวัติการลงชื่อ</h2><button type="button" onclick="exportAttendanceCSV()" class="bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">ส่งออก CSV</button></div>
+          <div class="overflow-x-auto"><table class="w-full text-sm text-left border-collapse"><thead><tr class="bg-slate-800 text-white"><th class="p-2.5">วัน–เวลา</th><th class="p-2.5">ครู</th><th class="p-2.5">รายการ</th><th class="p-2.5">พื้นที่</th></tr></thead><tbody id="attendance-table-body"></tbody></table></div>
+        </div>
       </div>
     </section>
 
@@ -312,17 +337,104 @@
     };
 
     const DEFAULT_TEACHERS = [
-      "ณัฐชานันท์ กมลตรี (admin)", "น.ส. กนกพร บุญผาเทพ (teacher4)", "น.ส. ชัญญญานุช โพธิ์สุด (teacher8)",
-      "น.ส. พนมพร ผลาเลิศ (teacher15)", "นาง พัชรีลักษณ์ กมลเศษ (teacher25)", "นาย นิกร สีน้ำคำ (teacher19)",
-      "นาย สุรสิทธิ์ พลเยี่ยม (teacher17)", "นาย เปรม เยาวไชย (teacher16)", "นาย ศุภกิจ แวววรรณ (teacher23)"
+      "ณิชชานันท์ กมลตรี (teacher03)",
+      "น.ส. กนกพร บุบผาเทพ (teacher04)",
+      "น.ส. ชัญญานุช โพธิสุด (teacher05)",
+      "น.ส. ธิติยา โยวิสัย (teacher06)",
+      "น.ส. นลาวัณ โพธิ์ไชยทอง (teacher07)",
+      "น.ส. ประนม สุขสะอาด (teacher08)",
+      "น.ส. พนมพร ผลาเลิศ (teacher09)",
+      "น.ส. วรรณภา นาคศรีทา (teacher10)",
+      "น.ส. สุภลักษณ์ ปัญจมาตย์ (teacher11)",
+      "น.ส. อรพรรณ อันแสน (teacher12)",
+      "น.ส. อารญา เณรคล้าย (teacher13)",
+      "น.ส. อุบลวรรณ จันทร์แสง (teacher14)",
+      "น.ส. โสภา สุนสันเขตร์ (teacher15)",
+      "นาง ธนภรณ์ พรมวิเชียร (teacher17)",
+      "นาง พัชรีลักษณ์ กมลเศษ (teacher18)",
+      "นาง ละอองดาว มาส (teacher19)",
+      "นาง วิไลลักษณ์ ทวยดี (teacher20)",
+      "นางสาว ณิชชนันท กมลตรี (teacher21)",
+      "นางสาว ราตรี นาทสีทา (teacher22)",
+      "นางสาว อชิรญา ศรีเสมอ (teacher23)",
+      "นางสาว เนตรชนก จรบุรมย์ (teacher24)",
+      "นางสาวพิยดา โพธิ์กุดศรี (teacher25)",
+      "นาย นิกร สีน้ำคำ (teacher26)",
+      "นาย ปณิธาน กมลเศษ (teacher27)",
+      "นาย ประมวล ทวยดี (teacher28)",
+      "นาย วุฒิชัย พันธศรี (teacher29)",
+      "นาย สุรสิทธิ์ พลเยี่ยม (teacher30)",
+      "นาย เปรม เยาวไชย (teacher31)",
+      "นาย เอกวิทย์ นาเมืองรักษ์ (teacher32)",
+      "นายศุภกิจ แวววรรณ (teacher33)",
+      "ศุภลักษณ์ ปัจมาตย์ (teacher34)"
     ];
-    let teachersList = JSON.parse(localStorage.getItem("bansithan_teachers_v1") || "null") || [...DEFAULT_TEACHERS];
+    let teachersList = JSON.parse(localStorage.getItem("bansithan_teachers_v2") || "null") || [...DEFAULT_TEACHERS];
+
     function populateTeachers() {
       document.querySelectorAll(".teacher-select").forEach(sel => {
         const prev = sel.value;
         sel.innerHTML = teachersList.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
         if (prev && teachersList.includes(prev)) sel.value = prev;
       });
+      const countEl = document.getElementById("teacher-count-badge");
+      if (countEl) countEl.textContent = teachersList.length;
+      const rosterEl = document.getElementById("teacher-roster-list");
+      if (rosterEl) {
+        rosterEl.innerHTML = teachersList.map((t, i) => `
+          <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+            <span><b class="text-slate-500 mr-1">${i + 1}.</b>${escapeHtml(t)}</span>
+            <button type="button" onclick="deleteTeacher(${i})" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-2 py-0.5 rounded font-semibold">ลบ</button>
+          </div>
+        `).join("");
+      }
+    }
+
+    function toggleAddTeacherBox(force) {
+      const box = document.getElementById("add-teacher-box");
+      if (!box) return;
+      const show = typeof force === "boolean" ? force : box.classList.contains("hidden");
+      box.classList.toggle("hidden", !show);
+      if (show) document.getElementById("new-teacher-name").focus();
+    }
+
+    async function persistTeachers() {
+      localStorage.setItem("bansithan_teachers_v2", JSON.stringify(teachersList));
+      populateTeachers();
+      if (isOnline && db) {
+        try { await db.collection("bansithan_meta").doc("teachers").set({ list: teachersList, updatedAt: Date.now() }, { merge: true }); }
+        catch {}
+      }
+    }
+
+    async function addNewTeacher() {
+      const input = document.getElementById("new-teacher-name");
+      const name = (input.value || "").trim();
+      if (!name) return showToast("กรุณากรอกชื่อ-สกุลคุณครูครับ", "bg-amber-600");
+      if (teachersList.includes(name)) return showToast("มีรายชื่อนี้อยู่แล้วครับ", "bg-amber-600");
+      teachersList.push(name);
+      input.value = "";
+      toggleAddTeacherBox(false);
+      await persistTeachers();
+      document.getElementById("att-teacher").value = name;
+      showToast(`เพิ่ม "${name}" แล้ว ✓`, "bg-emerald-600");
+    }
+
+    async function deleteTeacher(idx) {
+      if (!requireAdmin()) return;
+      const name = teachersList[idx];
+      if (!name || !confirm(`ยืนยันลบรายชื่อ "${name}" ออกจากระบบ?`)) return;
+      teachersList.splice(idx, 1);
+      await persistTeachers();
+      showToast(`ลบ "${name}" แล้ว`, "bg-slate-700");
+    }
+
+    async function resetTeachersDefault() {
+      if (!requireAdmin()) return;
+      if (!confirm("คืนค่ารายชื่อครูเริ่มต้น 31 คน (ลำดับ 3–34) ใช่หรือไม่?")) return;
+      teachersList = [...DEFAULT_TEACHERS];
+      await persistTeachers();
+      showToast("คืนค่ารายชื่อครู 31 คนแล้ว ✓", "bg-emerald-600");
     }
 
     const firebaseConfig = {
@@ -406,6 +518,14 @@
             villages = doc.data().list;
             localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages));
             renderVillageView();
+          }
+        });
+
+        db.collection("bansithan_meta").doc("teachers").onSnapshot(doc => {
+          if (doc.exists && Array.isArray(doc.data().list) && doc.data().list.length) {
+            teachersList = doc.data().list;
+            localStorage.setItem("bansithan_teachers_v2", JSON.stringify(teachersList));
+            populateTeachers();
           }
         });
       } catch { setBadge(false); renderAll(); }
@@ -633,8 +753,8 @@
     function renderAttendance() { document.getElementById("attendance-table-body").innerHTML = attendanceLogs.slice(0,40).map(r => `<tr class="border-b"><td class="p-2.5 text-xs">${escapeHtml(r.timeText)}</td><td class="p-2.5 font-semibold">${escapeHtml(r.teacher)}</td><td class="p-2.5">${escapeHtml(r.type)}</td><td class="p-2.5 text-xs">${escapeHtml(r.area)}</td></tr>`).join(""); }
     function exportCSV() { downloadBlob("\ufeff" + [["รหัส","ชื่อ","หมู่บ้าน","โซน","เกรด","สถานะ","ครู"], ...cases.map(c=>[c.code,c.name,c.village,c.zone,c.grade,c.status,c.teacher])].map(r=>r.map(v=>`"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n"), "cases.csv", "text/csv;charset=utf-8"); }
     function exportAttendanceCSV() { downloadBlob("\ufeff" + [["เวลา","ครู","รายการ","พื้นที่"], ...attendanceLogs.map(r=>[r.timeText,r.teacher,r.type,r.area])].map(r=>r.map(v=>`"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n"), "attendance.csv", "text/csv;charset=utf-8"); }
-    function exportJSON() { downloadBlob(JSON.stringify({ cases, villagePins, villages }, null, 2), "backup_bansithan.json", "application/json"); }
-    function importJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const d = JSON.parse(r.result); if (Array.isArray(d)) cases = d; else { if (d.cases) cases = d.cases; if (d.villagePins) villagePins = d.villagePins; if (d.villages) villages = d.villages; } renderAll(); }; r.readAsText(f); }
+    function exportJSON() { downloadBlob(JSON.stringify({ cases, villagePins, villages, teachers: teachersList }, null, 2), "backup_bansithan.json", "application/json"); }
+    function importJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const d = JSON.parse(r.result); if (Array.isArray(d)) cases = d; else { if (d.cases) cases = d.cases; if (d.villagePins) villagePins = d.villagePins; if (d.villages) villages = d.villages; if (Array.isArray(d.teachers) && d.teachers.length) { teachersList = d.teachers.map(t => typeof t === "string" ? t : `${t.name}${t.id ? ` (${t.id})` : ""}`); persistTeachers(); } } renderAll(); }; r.readAsText(f); }
     function downloadSlipDoc() { downloadBlob("\ufeff" + document.getElementById("slip-content").outerHTML, "slip.doc", "application/msword"); }
     function downloadBlob(c, n, t) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([c], {type:t})); a.download = n; a.click(); }
 
