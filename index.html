@@ -295,7 +295,7 @@
         <div>
           <div class="flex justify-between items-center mb-2">
             <h2 class="text-base font-bold">รายชื่อคุณครูทั้งหมด (<span id="teacher-count-badge">0</span> คน)</h2>
-            <button type="button" onclick="resetTeachersDefault()" class="text-xs text-slate-500 underline">คืนค่ารายชื่อเริ่มต้น 31 คน</button>
+            <button type="button" onclick="resetTeachersDefault()" class="text-xs text-slate-500 underline">คืนค่ารายชื่อเริ่มต้น 32 คน</button>
           </div>
           <div id="teacher-roster-list" class="max-h-48 overflow-y-auto border rounded-xl p-2 bg-slate-50 space-y-1 text-xs"></div>
         </div>
@@ -367,9 +367,10 @@
       "นาย เปรม เยาวไชย (teacher31)",
       "นาย เอกวิทย์ นาเมืองรักษ์ (teacher32)",
       "นายศุภกิจ แวววรรณ (teacher33)",
-      "ศุภลักษณ์ ปัจมาตย์ (teacher34)"
+      "ศุภลักษณ์ ปัจมาตย์ (teacher34)",
+      "จารุณี สจ๊วต"
     ];
-    let teachersList = JSON.parse(localStorage.getItem("bansithan_teachers_v2") || "null") || [...DEFAULT_TEACHERS];
+    let teachersList = JSON.parse(localStorage.getItem("bansithan_teachers_v3") || "null") || [...DEFAULT_TEACHERS];
 
     function populateTeachers() {
       document.querySelectorAll(".teacher-select").forEach(sel => {
@@ -399,11 +400,15 @@
     }
 
     async function persistTeachers() {
-      localStorage.setItem("bansithan_teachers_v2", JSON.stringify(teachersList));
+      localStorage.setItem("bansithan_teachers_v3", JSON.stringify(teachersList));
       populateTeachers();
       if (isOnline && db) {
-        try { await db.collection("bansithan_meta").doc("teachers").set({ list: teachersList, updatedAt: Date.now() }, { merge: true }); }
-        catch {}
+        try {
+          await db.collection("bansithan_meta").doc("teachers").set({ list: teachersList, updatedAt: Date.now() }, { merge: true });
+        } catch (err) {
+          console.error("Firestore teachers sync error:", err);
+          showToast("บันทึกในเครื่องแล้ว แต่ซิงก์ขึ้น Firestore ไม่สำเร็จ (ตรวจ Rules)", "bg-amber-600");
+        }
       }
     }
 
@@ -431,10 +436,10 @@
 
     async function resetTeachersDefault() {
       if (!requireAdmin()) return;
-      if (!confirm("คืนค่ารายชื่อครูเริ่มต้น 31 คน (ลำดับ 3–34) ใช่หรือไม่?")) return;
+      if (!confirm("คืนค่ารายชื่อครูเริ่มต้น 32 คน (รวม จารุณี สจ๊วต) ใช่หรือไม่?")) return;
       teachersList = [...DEFAULT_TEACHERS];
       await persistTeachers();
-      showToast("คืนค่ารายชื่อครู 31 คนแล้ว ✓", "bg-emerald-600");
+      showToast("คืนค่ารายชื่อครู 32 คนแล้ว ✓", "bg-emerald-600");
     }
 
     const firebaseConfig = {
@@ -524,7 +529,7 @@
         db.collection("bansithan_meta").doc("teachers").onSnapshot(doc => {
           if (doc.exists && Array.isArray(doc.data().list) && doc.data().list.length) {
             teachersList = doc.data().list;
-            localStorage.setItem("bansithan_teachers_v2", JSON.stringify(teachersList));
+            localStorage.setItem("bansithan_teachers_v3", JSON.stringify(teachersList));
             populateTeachers();
           }
         });
