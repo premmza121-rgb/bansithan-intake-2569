@@ -295,7 +295,7 @@
         <div>
           <div class="flex justify-between items-center mb-2">
             <h2 class="text-base font-bold">รายชื่อคุณครูทั้งหมด (<span id="teacher-count-badge">0</span> คน)</h2>
-            <button type="button" onclick="resetTeachersDefault()" class="text-xs text-slate-500 underline">คืนค่ารายชื่อเริ่มต้น 32 คน</button>
+            <button type="button" onclick="resetTeachersDefault()" class="text-xs text-slate-500 underline">คืนค่ารายชื่อเริ่มต้น 35 คน</button>
           </div>
           <div id="teacher-roster-list" class="max-h-48 overflow-y-auto border rounded-xl p-2 bg-slate-50 space-y-1 text-xs"></div>
         </div>
@@ -368,9 +368,12 @@
       "นาย เอกวิทย์ นาเมืองรักษ์ (teacher32)",
       "นายศุภกิจ แวววรรณ (teacher33)",
       "ศุภลักษณ์ ปัจมาตย์ (teacher34)",
-      "จารุณี สจ๊วต"
+      "นางสาวรัชดาภรณ์ ประเสริฐสังข์ (หญิง)",
+      "นางสาว ครปิญา ชุมนุม (เป้)",
+      "นางสาว จารุณี สจ๊วต (ครูหนูยา)",
+      "นาย ณัฐรดา ทศกรณ์ (ครูเบียร์)"
     ];
-    let teachersList = JSON.parse(localStorage.getItem("bansithan_teachers_v3") || "null") || [...DEFAULT_TEACHERS];
+    let teachersList = JSON.parse(localStorage.getItem("bansithan_teachers_v5") || "null") || [...DEFAULT_TEACHERS];
 
     function populateTeachers() {
       document.querySelectorAll(".teacher-select").forEach(sel => {
@@ -400,7 +403,7 @@
     }
 
     async function persistTeachers() {
-      localStorage.setItem("bansithan_teachers_v3", JSON.stringify(teachersList));
+      localStorage.setItem("bansithan_teachers_v5", JSON.stringify(teachersList));
       populateTeachers();
       if (isOnline && db) {
         try {
@@ -436,10 +439,10 @@
 
     async function resetTeachersDefault() {
       if (!requireAdmin()) return;
-      if (!confirm("คืนค่ารายชื่อครูเริ่มต้น 32 คน (รวม จารุณี สจ๊วต) ใช่หรือไม่?")) return;
+      if (!confirm("คืนค่ารายชื่อครูเริ่มต้น 35 คน (รวมรายชื่อที่แก้ไขล่าสุด) ใช่หรือไม่?")) return;
       teachersList = [...DEFAULT_TEACHERS];
       await persistTeachers();
-      showToast("คืนค่ารายชื่อครู 32 คนแล้ว ✓", "bg-emerald-600");
+      showToast("คืนค่ารายชื่อครู 35 คนแล้ว ✓", "bg-emerald-600");
     }
 
     const firebaseConfig = {
@@ -529,7 +532,7 @@
         db.collection("bansithan_meta").doc("teachers").onSnapshot(doc => {
           if (doc.exists && Array.isArray(doc.data().list) && doc.data().list.length) {
             teachersList = doc.data().list;
-            localStorage.setItem("bansithan_teachers_v3", JSON.stringify(teachersList));
+            localStorage.setItem("bansithan_teachers_v5", JSON.stringify(teachersList));
             populateTeachers();
           }
         });
