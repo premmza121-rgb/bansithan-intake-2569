@@ -33,7 +33,7 @@
         <div>
           <h1 class="text-xl md:text-2xl font-bold">ระบบรับสมัครนักเรียนพิเศษ &amp; แผนที่แยกเฉพาะ 5 หมู่บ้าน (PRO)</h1>
           <div class="flex flex-wrap items-center gap-2 mt-1.5">
-            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-0.5 rounded-full">PRO v3.8</span>
+            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-0.5 rounded-full">PRO v3.9</span>
             <span id="sync-badge" class="bg-slate-600/80 text-white text-xs font-semibold px-3 py-0.5 rounded-full">กำลังเชื่อมต่อ...</span>
             <button type="button" onclick="flushSyncQueue(true)" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-0.5 rounded-full">🔄 ซิงก์คิว</button>
             <button type="button" onclick="toggleAdminPin()" id="pin-badge" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-0.5 rounded-full">🔒 โหมดทั่วไป</button>
@@ -153,11 +153,11 @@
                 <tr class="bg-slate-800 text-white">
                   <th class="p-2 border border-slate-300 w-10 text-center">ที่</th>
                   <th class="p-2 border border-slate-300">โซน / ซอย</th>
-                  <th class="p-2 border border-slate-300">ชื่อนักเรียน / จุดสังเกตหลังคา</th>
+                  <th class="p-2 border border-slate-300">ชื่อนักเรียน / จุดสังเกตหลังคา (กดนำทาง)</th>
                   <th class="p-2 border border-slate-300">ชั้น / หมายเหตุ</th>
                   <th class="p-2 border border-slate-300">ครูผู้รับผิดชอบ</th>
                   <th class="p-2 border border-slate-300 text-center w-16">เกรด</th>
-                  <th class="p-2 border border-slate-300 text-center w-32 no-print">จัดการ</th>
+                  <th class="p-2 border border-slate-300 text-center w-44 no-print">จัดการ</th>
                 </tr>
               </thead>
               <tbody id="village-table-body"></tbody>
@@ -503,7 +503,7 @@
 
     function showToast(msg, cls = "bg-slate-800") {
       const t = document.getElementById("toast"); t.textContent = msg;
-      t.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-xl shadow-xl text-white font-semibold text-sm no-print ${cls}`;
+      t.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-xl shadow-xl text-white font-semibold text-sm no-print ${cls}`;
       t.classList.remove("hidden"); setTimeout(() => t.classList.add("hidden"), 3200);
     }
 
@@ -692,6 +692,10 @@
       showToast(`กลับศูนย์กลาง ${activeVillageName} แล้ว ✓`, "bg-sky-700");
     }
 
+    function getGoogleMapsNavUrl(lat, lng) {
+      return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(lat)},${encodeURIComponent(lng)}&travelmode=driving`;
+    }
+
     function focusPinByIndex(idx) {
       const it = currentVillageTableItems[idx];
       if (!it || !Number.isFinite(it.lat) || !Number.isFinite(it.lng)) return;
@@ -699,7 +703,8 @@
       setTimeout(() => {
         initVillageMap();
         vMap.setView([it.lat, it.lng], 18);
-        L.popup().setLatLng([it.lat, it.lng]).setContent(`<b>${escapeHtml(it.name)}</b><br>${it.lat}, ${it.lng}`).openOn(vMap);
+        const navHtml = `<br><a href="${escapeHtml(getGoogleMapsNavUrl(it.lat, it.lng))}" target="_blank" rel="noopener">เปิดนำทาง Google Maps</a>`;
+        L.popup().setLatLng([it.lat, it.lng]).setContent(`<b>${escapeHtml(it.name)}</b><br>${it.lat}, ${it.lng}${navHtml}`).openOn(vMap);
       }, 120);
     }
 
@@ -881,12 +886,26 @@
         const colMap = { A: "#16a34a", B: "#2563eb", C: "#d97706", UNVISITED: "#64748b" };
         items.forEach((it, idx) => {
           const icon = L.divIcon({ html: `<div style="width:26px;height:26px;border-radius:50%;background:${colMap[it.grade]||"#64748b"};color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">${idx+1}</div>`, iconSize: [26,26], iconAnchor: [13,13] });
-          L.marker([it.lat, it.lng], { icon, zIndexOffset: 500 }).bindPopup(`<b>${idx+1}. ${escapeHtml(it.name)}</b><br>โซน/ซอย: ${escapeHtml(it.zone)}<br>เกรด: ${escapeHtml(it.grade)}`).addTo(vLayerGroup);
+          const navUrl = Number.isFinite(it.lat) && Number.isFinite(it.lng) ? getGoogleMapsNavUrl(it.lat, it.lng) : "";
+          const popupTitle = navUrl
+            ? `<a href="${escapeHtml(navUrl)}" target="_blank" rel="noopener" style="color:#0f766e;text-decoration:underline;font-weight:700;">${idx+1}. ${escapeHtml(it.name)} (นำทาง)</a>`
+            : `<b>${idx+1}. ${escapeHtml(it.name)}</b>`;
+          L.marker([it.lat, it.lng], { icon, zIndexOffset: 500 }).bindPopup(`${popupTitle}<br>โซน/ซอย: ${escapeHtml(it.zone)}<br>เกรด: ${escapeHtml(it.grade)}`).addTo(vLayerGroup);
         });
       }
       document.getElementById("village-table-body").innerHTML = items.length === 0
         ? `<tr><td colspan="7" class="p-4 text-center text-slate-400">ยังไม่มีหมุดในกรอบของ ${escapeHtml(activeVillageName)} กด "+ ปักหมุดหลังคา" แล้วจิ้มลงบนแผนที่ได้เลยครับ</td></tr>`
-        : items.map((it, idx) => `<tr class="border-b"><td class="p-2 border text-center font-bold">${idx+1}</td><td class="p-2 border font-semibold text-blue-900">${escapeHtml(it.zone)}</td><td class="p-2 border font-semibold">${escapeHtml(it.name)}</td><td class="p-2 border text-slate-600">${escapeHtml(it.school)}</td><td class="p-2 border">${escapeHtml(it.teacher)}</td><td class="p-2 border text-center font-bold">${it.grade==="UNVISITED"?"รอสำรวจ":it.grade}</td><td class="p-2 border text-center no-print space-x-1"><button type="button" onclick="focusPinByIndex(${idx})" class="bg-sky-100 text-sky-900 text-xs px-1.5 py-0.5 rounded">ดูจุด</button>${it.isPin ? `<select onchange="setPinGrade('${it.id}', this.value)" class="border rounded px-1 py-0.5 text-xs"><option value="UNVISITED" ${it.grade==="UNVISITED"?"selected":""}>รอสำรวจ</option><option value="A" ${it.grade==="A"?"selected":""}>A</option><option value="B" ${it.grade==="B"?"selected":""}>B</option><option value="C" ${it.grade==="C"?"selected":""}>C</option></select><button type="button" onclick="deletePin('${it.id}')" class="bg-rose-100 text-rose-800 text-xs px-1.5 py-0.5 rounded">ลบ</button>` : `<button type="button" onclick="editCase('${it.id}')" class="bg-amber-100 text-amber-900 text-xs px-1.5 py-0.5 rounded">แก้</button>`}</td></tr>`).join("");
+        : items.map((it, idx) => {
+            const hasCoords = Number.isFinite(it.lat) && Number.isFinite(it.lng);
+            const navUrl = hasCoords ? getGoogleMapsNavUrl(it.lat, it.lng) : "";
+            const nameCell = hasCoords
+              ? `<a href="${escapeHtml(navUrl)}" target="_blank" rel="noopener" class="text-emerald-700 hover:text-emerald-900 underline font-bold" title="เปิดนำทาง Google Maps">${escapeHtml(it.name)}</a>`
+              : `<span class="font-semibold">${escapeHtml(it.name)}</span>`;
+            const navBtn = hasCoords
+              ? `<a href="${escapeHtml(navUrl)}" target="_blank" rel="noopener" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-1.5 py-0.5 rounded font-semibold">นำทาง</a>`
+              : "";
+            return `<tr class="border-b"><td class="p-2 border text-center font-bold">${idx+1}</td><td class="p-2 border font-semibold text-blue-900">${escapeHtml(it.zone)}</td><td class="p-2 border">${nameCell}</td><td class="p-2 border text-slate-600">${escapeHtml(it.school)}</td><td class="p-2 border">${escapeHtml(it.teacher)}</td><td class="p-2 border text-center font-bold">${it.grade==="UNVISITED"?"รอสำรวจ":it.grade}</td><td class="p-2 border text-center no-print space-x-1 whitespace-nowrap"><button type="button" onclick="focusPinByIndex(${idx})" class="bg-sky-100 text-sky-900 text-xs px-1.5 py-0.5 rounded">ดูจุด</button>${navBtn}${it.isPin ? `<select onchange="setPinGrade('${it.id}', this.value)" class="border rounded px-1 py-0.5 text-xs"><option value="UNVISITED" ${it.grade==="UNVISITED"?"selected":""}>รอสำรวจ</option><option value="A" ${it.grade==="A"?"selected":""}>A</option><option value="B" ${it.grade==="B"?"selected":""}>B</option><option value="C" ${it.grade==="C"?"selected":""}>C</option></select><button type="button" onclick="deletePin('${it.id}')" class="bg-rose-100 text-rose-800 text-xs px-1.5 py-0.5 rounded">ลบ</button>` : `<button type="button" onclick="editCase('${it.id}')" class="bg-amber-100 text-amber-900 text-xs px-1.5 py-0.5 rounded">แก้</button>`}</td></tr>`;
+          }).join("");
     }
 
     function generateCaseCode() {
@@ -1055,7 +1074,19 @@
       document.getElementById("dashboard-recent-body").innerHTML = cases.slice(0,10).map(c => `<tr class="border-b"><td class="p-3 font-mono text-xs">${escapeHtml(c.code)}</td><td class="p-3 font-semibold">${escapeHtml(c.name)}</td><td class="p-3">${escapeHtml(c.school)}</td><td class="p-3">${escapeHtml(normalizeVillage(c.village))}</td><td class="p-3 text-center font-bold">${escapeHtml(c.grade||"-")}</td><td class="p-3">${escapeHtml(c.status)}</td><td class="p-3">${escapeHtml(c.teacher)}</td></tr>`).join("");
       renderCases(); renderTeachers(); renderDirectorReport(); renderVillageView();
     }
-    function renderCases() { const q = (document.getElementById("search-input")?.value || "").toLowerCase(); document.getElementById("cases-table-body").innerHTML = cases.filter(c => `${c.code} ${c.name} ${c.village} ${c.zone} ${c.teacher}`.toLowerCase().includes(q)).map(c => `<tr class="border-b"><td class="p-2.5 font-mono text-xs">${escapeHtml(c.code)}</td><td class="p-2.5 font-semibold">${escapeHtml(c.name)} <span class="text-xs text-slate-500">(${escapeHtml(normalizeVillage(c.village))}${c.zone?` · ${escapeHtml(c.zone)}`:""})</span></td><td class="p-2.5 text-center font-bold">${escapeHtml(c.grade||"-")}</td><td class="p-2.5">${escapeHtml(c.status)}</td><td class="p-2.5 text-center space-x-1">${c.lat && c.lng ? `<a href="https://maps.google.com/?q=${encodeURIComponent(c.lat)},${encodeURIComponent(c.lng)}" target="_blank" rel="noopener" class="inline-block bg-sky-100 px-2 py-1 rounded text-xs">GPS</a>` : ""}<button type="button" onclick="editCase('${c.id}')" class="bg-amber-100 px-2 py-1 rounded text-xs">แก้</button><button type="button" onclick="deleteCase('${c.id}')" class="bg-rose-100 px-2 py-1 rounded text-xs">ลบ</button></td></tr>`).join(""); }
+    function renderCases() {
+      const q = (document.getElementById("search-input")?.value || "").toLowerCase();
+      document.getElementById("cases-table-body").innerHTML = cases
+        .filter(c => `${c.code} ${c.name} ${c.village} ${c.zone} ${c.teacher}`.toLowerCase().includes(q))
+        .map(c => {
+          const hasCoords = Number.isFinite(+c.lat) && Number.isFinite(+c.lng) && c.lat !== "" && c.lng !== "";
+          const navUrl = hasCoords ? getGoogleMapsNavUrl(c.lat, c.lng) : "";
+          const nameHtml = hasCoords
+            ? `<a href="${escapeHtml(navUrl)}" target="_blank" rel="noopener" class="text-emerald-700 hover:text-emerald-900 underline font-bold">${escapeHtml(c.name)}</a>`
+            : `<span class="font-semibold">${escapeHtml(c.name)}</span>`;
+          return `<tr class="border-b"><td class="p-2.5 font-mono text-xs">${escapeHtml(c.code)}</td><td class="p-2.5">${nameHtml} <span class="text-xs text-slate-500">(${escapeHtml(normalizeVillage(c.village))}${c.zone?` · ${escapeHtml(c.zone)}`:""})</span></td><td class="p-2.5 text-center font-bold">${escapeHtml(c.grade||"-")}</td><td class="p-2.5">${escapeHtml(c.status)}</td><td class="p-2.5 text-center space-x-1">${hasCoords ? `<a href="${escapeHtml(navUrl)}" target="_blank" rel="noopener" class="inline-block bg-sky-100 px-2 py-1 rounded text-xs">GPS</a>` : ""}<button type="button" onclick="editCase('${c.id}')" class="bg-amber-100 px-2 py-1 rounded text-xs">แก้</button><button type="button" onclick="deleteCase('${c.id}')" class="bg-rose-100 px-2 py-1 rounded text-xs">ลบ</button></td></tr>`;
+        }).join("");
+    }
     function renderTeachers() { const m = {}; cases.forEach(c => { const s = m[c.teacher||"ไม่ระบุ"] ||= {t:0,A:0,B:0,C:0,e:0}; s.t++; if(c.grade==="A")s.A++; if(c.grade==="B")s.B++; if(c.grade==="C")s.C++; if(c.status==="3")s.e++; }); document.getElementById("teachers-table-body").innerHTML = Object.entries(m).map(([k,s]) => `<tr class="border-b"><td class="p-3">${escapeHtml(k)}</td><td class="p-3 text-center font-bold">${s.t}</td><td class="p-3 text-center">${s.A}</td><td class="p-3 text-center">${s.B}</td><td class="p-3 text-center">${s.C}</td><td class="p-3 text-center">${s.e}</td></tr>`).join(""); }
     function renderAttendance() { document.getElementById("attendance-table-body").innerHTML = attendanceLogs.slice(0,40).map(r => `<tr class="border-b"><td class="p-2.5 text-xs">${escapeHtml(r.timeText)}</td><td class="p-2.5 font-semibold">${escapeHtml(r.teacher)}</td><td class="p-2.5">${escapeHtml(r.type)}</td><td class="p-2.5 text-xs">${escapeHtml(r.area)}</td></tr>`).join(""); }
     function exportCSV() { downloadBlob("\ufeff" + [["รหัส","ชื่อ","หมู่บ้าน","โซน","เกรด","สถานะ","ครู"], ...cases.map(c=>[c.code,c.name,c.village,c.zone,c.grade,c.status,c.teacher])].map(r=>r.map(v=>`"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n"), "cases.csv", "text/csv;charset=utf-8"); }
