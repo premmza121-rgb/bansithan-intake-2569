@@ -33,16 +33,16 @@
         <div>
           <h1 class="text-xl md:text-2xl font-bold">ระบบรับสมัครนักเรียนพิเศษ &amp; แผนที่แยกเฉพาะ 5 หมู่บ้าน (PRO)</h1>
           <div class="flex flex-wrap items-center gap-2 mt-1.5">
-            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-0.5 rounded-full">PRO v3.4</span>
+            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-0.5 rounded-full">PRO v3.5</span>
             <span id="sync-badge" class="bg-slate-600/80 text-white text-xs font-semibold px-3 py-0.5 rounded-full">กำลังเชื่อมต่อ...</span>
             <button type="button" onclick="toggleAdminPin()" id="pin-badge" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-0.5 rounded-full">🔒 โหมดทั่วไป</button>
           </div>
           <p class="text-blue-100 text-xs mt-1.5">โรงเรียนประชานิยมปณิธานพัฒน์ | ศูนย์กลาง: บ้านเลขที่ 96 หมู่ 15 บ้านสีถาน ต.ดงลิง อ.กมลาไสย จ.กาฬสินธุ์</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="copyDirectorBrief()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow">📋 คัดลอกสรุปส่ง LINE</button>
-          <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow">ส่งออก CSV</button>
-          <button onclick="exportJSON()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow">สำรอง JSON</button>
+          <button type="button" onclick="copyDirectorBrief()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow">📋 คัดลอกสรุปส่ง LINE</button>
+          <button type="button" onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow">ส่งออก CSV</button>
+          <button type="button" onclick="exportJSON()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow">สำรอง JSON</button>
           <label class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow cursor-pointer">
             นำเข้า JSON <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
           </label>
@@ -55,14 +55,14 @@
 
   <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print shadow-sm">
     <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-2 py-2.5">
-      <button onclick="switchTab('villages')" id="btn-villages" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">🗺️ แผนที่แยกหมู่บ้าน (พิมพ์ A4)</button>
-      <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">แดชบอร์ดภาพรวม</button>
-      <button onclick="switchTab('director')" id="btn-director" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 text-slate-950">📊 สรุปประจำวัน ผอ.</button>
-      <button onclick="switchTab('cases')" id="btn-cases" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">1. ทะเบียนส่งต่อเคส</button>
-      <button onclick="switchTab('calendar')" id="btn-calendar" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">2. ปฏิทิน 27 วัน</button>
-      <button onclick="switchTab('teachers')" id="btn-teachers" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">3. สรุปผลงานรายครู</button>
-      <button onclick="switchTab('slip')" id="btn-slip" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">4. ใบนำส่งงาน</button>
-      <button onclick="switchTab('attendance')" id="btn-attendance" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">5. ลงชื่อ GPS</button>
+      <button type="button" onclick="switchTab('villages')" id="btn-villages" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">🗺️ แผนที่แยกหมู่บ้าน (พิมพ์ A4)</button>
+      <button type="button" onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">แดชบอร์ดภาพรวม</button>
+      <button type="button" onclick="switchTab('director')" id="btn-director" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 text-slate-950">📊 สรุปประจำวัน ผอ.</button>
+      <button type="button" onclick="switchTab('cases')" id="btn-cases" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">1. ทะเบียนส่งต่อเคส</button>
+      <button type="button" onclick="switchTab('calendar')" id="btn-calendar" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">2. ปฏิทิน 27 วัน</button>
+      <button type="button" onclick="switchTab('teachers')" id="btn-teachers" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">3. สรุปผลงานรายครู</button>
+      <button type="button" onclick="switchTab('slip')" id="btn-slip" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">4. ใบนำส่งงาน</button>
+      <button type="button" onclick="switchTab('attendance')" id="btn-attendance" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700">5. ลงชื่อ GPS</button>
     </div>
   </nav>
 
@@ -213,9 +213,13 @@
     <!-- CASES -->
     <section id="tab-cases" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
       <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border h-fit">
-        <div class="flex justify-between mb-3"><h2 class="text-lg font-bold">เพิ่ม/แก้ไขข้อมูลนักเรียน</h2><button type="button" onclick="resetForm()" class="text-xs text-slate-500 underline">ล้างฟอร์ม</button></div>
+        <div class="flex justify-between items-center mb-3">
+          <h2 id="case-form-title" class="text-lg font-bold">เพิ่มข้อมูลนักเรียน</h2>
+          <button type="button" onclick="resetForm()" class="text-xs text-slate-500 underline">ล้างฟอร์ม</button>
+        </div>
         <form id="case-form" onsubmit="saveCase(event)" class="space-y-3">
           <input type="hidden" id="edit-id" value="" />
+          <input type="hidden" id="edit-code" value="" />
           <div><label class="text-xs font-semibold">ชื่อ–สกุล นักเรียน *</label><input type="text" id="f-name" required class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
           <div class="grid grid-cols-2 gap-2">
             <div><label class="text-xs font-semibold">ชั้น/ร.ร.เดิม</label><input type="text" id="f-school" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
@@ -235,7 +239,7 @@
             <div class="grid grid-cols-2 gap-2"><input type="text" id="f-lat" placeholder="Lat" class="text-xs border rounded px-2 py-1.5 bg-white" /><input type="text" id="f-lng" placeholder="Lng" class="text-xs border rounded px-2 py-1.5 bg-white" /></div>
           </div>
           <div><label class="text-xs font-semibold">หมายเหตุ</label><textarea id="f-note" rows="2" class="w-full border rounded-lg px-3 py-2 text-sm"></textarea></div>
-          <button type="submit" class="w-full bg-[#1e3a8a] text-white font-bold py-2.5 rounded-lg">💾 บันทึกข้อมูลเคส</button>
+          <button type="submit" id="btn-save-case" class="w-full bg-[#1e3a8a] hover:bg-blue-900 text-white font-bold py-2.5 rounded-lg">💾 บันทึกข้อมูลเคส</button>
         </form>
       </div>
       <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border">
@@ -439,7 +443,7 @@
 
     async function resetTeachersDefault() {
       if (!requireAdmin()) return;
-      if (!confirm("คืนค่ารายชื่อครูเริ่มต้น 35 คน (รวมรายชื่อที่แก้ไขล่าสุด) ใช่หรือไม่?")) return;
+      if (!confirm("คืนค่ารายชื่อครูเริ่มต้น 35 คนใช่หรือไม่?")) return;
       teachersList = [...DEFAULT_TEACHERS];
       await persistTeachers();
       showToast("คืนค่ารายชื่อครู 35 คนแล้ว ✓", "bg-emerald-600");
@@ -454,7 +458,7 @@
       appId: "1:100000000000:web:bansithan"
     };
     const COL_CASES = "bansithan_admission", COL_ATT = "bansithan_attendance", COL_PINS = "bansithan_village_pins";
-    let db = null, isOnline = false;
+    let db = null, isOnline = false, isSavingCase = false;
     let cases = JSON.parse(localStorage.getItem("bansithan_cases_v2") || "[]");
     let attendanceLogs = JSON.parse(localStorage.getItem("bansithan_attendance_v1") || "[]");
     let villagePins = JSON.parse(localStorage.getItem("bansithan_village_pins_v1") || "[]");
@@ -473,7 +477,7 @@
     function showToast(msg, cls = "bg-slate-800") {
       const t = document.getElementById("toast"); t.textContent = msg;
       t.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-xl shadow-xl text-white font-semibold text-sm no-print ${cls}`;
-      t.classList.remove("hidden"); setTimeout(() => t.classList.add("hidden"), 3000);
+      t.classList.remove("hidden"); setTimeout(() => t.classList.add("hidden"), 3200);
     }
 
     function switchTab(name) {
@@ -487,35 +491,59 @@
     function printDirectorReport() { switchTab("director"); renderDirectorReport(); setTimeout(() => window.print(), 150); }
     function printSlipOnePage() { switchTab("slip"); setTimeout(() => window.print(), 150); }
 
+    function saveQueue() {
+      localStorage.setItem("bansithan_sync_queue_v1", JSON.stringify(syncQueue));
+      const el = document.getElementById("stat-queue");
+      if (el) el.textContent = `คิวรอซิงก์: ${syncQueue.length}`;
+    }
+
+    function upsertQueue(col, docId, data) {
+      const idx = syncQueue.findIndex(j => j.col === col && j.docId === docId);
+      if (idx >= 0) syncQueue[idx] = { col, docId, data };
+      else syncQueue.push({ col, docId, data });
+      saveQueue();
+    }
+
     async function flushSyncQueue() {
       if (!isOnline || !db || !syncQueue.length) return;
-      const pending = [...syncQueue]; syncQueue = [];
+      const pending = [...syncQueue];
+      const remaining = [];
       for (const job of pending) {
         try { await db.collection(job.col).doc(job.docId).set(job.data, { merge: true }); }
-        catch { syncQueue.push(job); }
+        catch { remaining.push(job); }
       }
-      localStorage.setItem("bansithan_sync_queue_v1", JSON.stringify(syncQueue));
-      document.getElementById("stat-queue").textContent = `คิวรอซิงก์: ${syncQueue.length}`;
+      syncQueue = remaining;
+      saveQueue();
     }
 
     function initFirebase() {
       try {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
+
         db.collection(COL_CASES).onSnapshot(snap => {
           isOnline = true; setBadge(true);
-          cases = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||0)-(a.createdAt||0));
+          const remote = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          const pendingCaseIds = new Set(syncQueue.filter(j => j.col === COL_CASES).map(j => j.docId));
+          const localPending = cases.filter(c => pendingCaseIds.has(c.id));
+          const mergedMap = new Map();
+          remote.forEach(c => mergedMap.set(c.id, c));
+          localPending.forEach(c => mergedMap.set(c.id, c));
+          cases = Array.from(mergedMap.values()).sort((a,b) => (b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));
           localStorage.setItem("bansithan_cases_v2", JSON.stringify(cases));
-          flushSyncQueue(); renderAll();
+          flushSyncQueue();
+          renderAll();
         }, () => { isOnline = false; setBadge(false); renderAll(); });
 
         db.collection(COL_ATT).onSnapshot(snap => {
+          isOnline = true; setBadge(true);
           attendanceLogs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.timestamp||0)-(a.timestamp||0));
           localStorage.setItem("bansithan_attendance_v1", JSON.stringify(attendanceLogs));
           renderAttendance(); renderDirectorReport();
         });
 
         db.collection(COL_PINS).onSnapshot(snap => {
+          isOnline = true; setBadge(true);
           villagePins = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           localStorage.setItem("bansithan_village_pins_v1", JSON.stringify(villagePins));
           renderVillageView(); renderDirectorReport();
@@ -536,8 +564,11 @@
             populateTeachers();
           }
         });
+
+        setInterval(() => { if (isOnline && syncQueue.length) flushSyncQueue(); }, 15000);
       } catch { setBadge(false); renderAll(); }
     }
+
     function setBadge(online) {
       const b = document.getElementById("sync-badge");
       b.className = online ? "bg-emerald-500 text-white text-xs font-semibold px-3 py-0.5 rounded-full" : "bg-rose-500 text-white text-xs font-semibold px-3 py-0.5 rounded-full";
@@ -582,9 +613,14 @@
         const teacher = prompt(`ครูผู้รับผิดชอบโซน/ซอยนี้:`, "รอจัดทีม") || "รอจัดทีม";
         const grade = (prompt(`เกรด (A / B / C หรือเว้นว่าง = รอสำรวจ):`, "") || "UNVISITED").trim().toUpperCase();
         const pin = { village: activeVillageName, zone: zone.trim() || "ไม่ระบุโซน", name: name.trim(), school: "-", teacher: teacher.trim(), grade: ["A","B","C"].includes(grade) ? grade : "UNVISITED", lat: +e.latlng.lat.toFixed(6), lng: +e.latlng.lng.toFixed(6), createdAt: Date.now() };
-        const id = "vp_" + Date.now();
-        if (isOnline && db) await db.collection(COL_PINS).doc(id).set(pin);
-        else { villagePins.unshift({ id, ...pin }); localStorage.setItem("bansithan_village_pins_v1", JSON.stringify(villagePins)); syncQueue.push({ col: COL_PINS, docId: id, data: pin }); localStorage.setItem("bansithan_sync_queue_v1", JSON.stringify(syncQueue)); renderVillageView(); }
+        const id = "vp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        villagePins.unshift({ id, ...pin });
+        localStorage.setItem("bansithan_village_pins_v1", JSON.stringify(villagePins));
+        renderVillageView();
+        try {
+          if (isOnline && db) await db.collection(COL_PINS).doc(id).set(pin);
+          else upsertQueue(COL_PINS, id, pin);
+        } catch { upsertQueue(COL_PINS, id, pin); }
         showToast(`ปักหมุด ${activeVillageName} (${pin.zone}) แล้ว ✓`, "bg-emerald-600");
       });
     }
@@ -607,14 +643,13 @@
       renderVillageView();
     }
     function updateRadiusPreview(val) { document.getElementById("radius-label").textContent = `${val} ม.`; const v = villages.find(x => x.name === activeVillageName); if (v) v.radius = Number(val); renderVillageView(false); }
-    async function saveVillageRadius(val) { const v = villages.find(x => x.name === activeVillageName); if (!v) return; v.radius = Number(val); localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages)); if (isOnline && db) await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true }); applyVillageBounds(v); }
+    async function saveVillageRadius(val) { const v = villages.find(x => x.name === activeVillageName); if (!v) return; v.radius = Number(val); localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages)); if (isOnline && db) { try { await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true }); } catch {} } applyVillageBounds(v); }
     async function setCurrentVillageCenter() {
       if (!requireAdmin() || !vMap) return;
       const c = vMap.getCenter();
       villages = villages.map(v => v.name === activeVillageName ? { ...v, center: [+c.lat.toFixed(6), +c.lng.toFixed(6)] } : v);
       localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages));
-      localStorage.setItem("bansithan_centers_locked_v1", "1");
-      if (isOnline && db) await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true });
+      if (isOnline && db) { try { await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true }); } catch {} }
       applyVillageBounds(villages.find(x => x.name === activeVillageName)); renderVillageView();
       showToast(`ตั้งจุดศูนย์กลาง ${activeVillageName} แล้ว ✓`, "bg-indigo-600");
     }
@@ -623,8 +658,7 @@
       if (!confirm("ยืนยันรีเซ็ตพิกัดทั้ง 5 หมู่บ้านตามค่ามาตรฐานล่าสุด?")) return;
       villages = DEFAULT_VILLAGES.map(v => ({ ...v, center: [...v.center] }));
       localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages));
-      localStorage.setItem("bansithan_centers_locked_v1", "1");
-      if (isOnline && db) await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true });
+      if (isOnline && db) { try { await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true }); } catch {} }
       const vInfo = villages.find(x => x.name === activeVillageName) || villages[0];
       if (vMap) { vMap.setView(vInfo.center, vInfo.zoom || 16); applyVillageBounds(vInfo); vMap.invalidateSize(); }
       renderVillageView();
@@ -641,15 +675,19 @@
     async function setPinGrade(id, g) {
       const p = villagePins.find(x => x.id === id); if (!p) return;
       p.grade = g;
-      if (isOnline && db) await db.collection(COL_PINS).doc(id).update({ grade: g });
-      else localStorage.setItem("bansithan_village_pins_v1", JSON.stringify(villagePins));
+      localStorage.setItem("bansithan_village_pins_v1", JSON.stringify(villagePins));
       renderVillageView();
+      try {
+        if (isOnline && db) await db.collection(COL_PINS).doc(id).set({ grade: g }, { merge: true });
+        else upsertQueue(COL_PINS, id, p);
+      } catch { upsertQueue(COL_PINS, id, p); }
     }
     async function deletePin(id) {
       if (!requireAdmin() || !confirm("ยืนยันลบหมุดนี้?")) return;
-      if (isOnline && db) await db.collection(COL_PINS).doc(id).delete();
-      else { villagePins = villagePins.filter(x => x.id !== id); localStorage.setItem("bansithan_village_pins_v1", JSON.stringify(villagePins)); }
+      villagePins = villagePins.filter(x => x.id !== id);
+      localStorage.setItem("bansithan_village_pins_v1", JSON.stringify(villagePins));
       renderVillageView();
+      try { if (isOnline && db) await db.collection(COL_PINS).doc(id).delete(); } catch {}
     }
 
     function renderVillageView(updateZoneDropdown = true) {
@@ -694,44 +732,148 @@
         : items.map((it, idx) => `<tr class="border-b"><td class="p-2 border text-center font-bold">${idx+1}</td><td class="p-2 border font-semibold text-blue-900">${escapeHtml(it.zone)}</td><td class="p-2 border font-semibold">${escapeHtml(it.name)}</td><td class="p-2 border text-slate-600">${escapeHtml(it.school)}</td><td class="p-2 border">${escapeHtml(it.teacher)}</td><td class="p-2 border text-center font-bold">${it.grade==="UNVISITED"?"รอสำรวจ":it.grade}</td><td class="p-2 border text-center no-print">${it.isPin ? `<select onchange="setPinGrade('${it.id}', this.value)" class="border rounded px-1 py-0.5 text-xs mr-1"><option value="UNVISITED" ${it.grade==="UNVISITED"?"selected":""}>รอสำรวจ</option><option value="A" ${it.grade==="A"?"selected":""}>A</option><option value="B" ${it.grade==="B"?"selected":""}>B</option><option value="C" ${it.grade==="C"?"selected":""}>C</option></select><button onclick="deletePin('${it.id}')" class="bg-rose-100 text-rose-800 text-xs px-1.5 py-0.5 rounded">ลบ</button>` : `<span class="text-slate-400 text-[11px]">เคสหลัก</span>`}</td></tr>`).join("");
     }
 
-    async function nextCaseCode() {
-      if (!isOnline || !db) return "ST-" + String(cases.length + 1).padStart(3, "0");
-      const ref = db.collection("bansithan_meta").doc("case_counter");
-      const n = await db.runTransaction(async tx => { const s = await tx.get(ref); const next = (s.exists ? (s.data().seq || 0) : cases.length) + 1; tx.set(ref, { seq: next }, { merge: true }); return next; });
-      return "ST-" + String(n).padStart(3, "0");
+    function generateCaseCode() {
+      const nums = cases
+        .map(c => parseInt(String(c.code || "").replace(/\D+/g, ""), 10))
+        .filter(n => Number.isFinite(n));
+      const next = (nums.length ? Math.max(...nums) : cases.length) + 1;
+      const suffix = Math.random().toString(36).slice(2, 4).toUpperCase();
+      return `ST-${String(next).padStart(3, "0")}-${suffix}`;
     }
 
     async function saveCase(e) {
       e.preventDefault();
-      const editId = document.getElementById("edit-id").value;
-      if (editId && !requireAdmin()) return;
-      const payload = { name: document.getElementById("f-name").value.trim(), school: document.getElementById("f-school").value.trim(), phone: document.getElementById("f-phone").value.trim(), village: normalizeVillage(document.getElementById("f-village").value), zone: document.getElementById("f-zone").value.trim(), grade: document.getElementById("f-grade").value, status: document.getElementById("f-status").value, teacher: document.getElementById("f-teacher").value, lat: document.getElementById("f-lat").value.trim(), lng: document.getElementById("f-lng").value.trim(), note: document.getElementById("f-note").value.trim(), updatedAt: Date.now() };
-      const docId = editId || ("case_" + Date.now());
-      if (!editId) { payload.code = await nextCaseCode(); payload.createdAt = Date.now(); }
-      if (isOnline && db) await db.collection(COL_CASES).doc(docId).set(payload, { merge: true });
-      else { const ex = cases.some(c => c.id === docId); cases = ex ? cases.map(c => c.id === docId ? { ...c, ...payload } : c) : [{ id: docId, ...payload }, ...cases]; localStorage.setItem("bansithan_cases_v2", JSON.stringify(cases)); syncQueue.push({ col: COL_CASES, docId, data: payload }); localStorage.setItem("bansithan_sync_queue_v1", JSON.stringify(syncQueue)); renderAll(); }
-      resetForm(); showToast("บันทึกเคสเรียบร้อย ✓", "bg-emerald-600");
+      if (isSavingCase) return;
+      const nameVal = document.getElementById("f-name").value.trim();
+      if (!nameVal) {
+        showToast("กรุณากรอกชื่อ–สกุล นักเรียนก่อนครับ", "bg-rose-600");
+        document.getElementById("f-name").focus();
+        return;
+      }
+
+      const editId = document.getElementById("edit-id").value.trim();
+      const existing = editId ? cases.find(c => c.id === editId) : null;
+      const now = Date.now();
+      const docId = editId || (`case_${now}_${Math.random().toString(36).slice(2, 7)}`);
+
+      const payload = {
+        code: (existing && existing.code) || document.getElementById("edit-code").value || generateCaseCode(),
+        name: nameVal,
+        school: document.getElementById("f-school").value.trim(),
+        phone: document.getElementById("f-phone").value.trim(),
+        village: normalizeVillage(document.getElementById("f-village").value),
+        zone: document.getElementById("f-zone").value.trim(),
+        grade: document.getElementById("f-grade").value,
+        status: document.getElementById("f-status").value,
+        teacher: document.getElementById("f-teacher").value,
+        lat: document.getElementById("f-lat").value.trim(),
+        lng: document.getElementById("f-lng").value.trim(),
+        note: document.getElementById("f-note").value.trim(),
+        createdAt: (existing && existing.createdAt) || now,
+        updatedAt: now
+      };
+
+      const btn = document.getElementById("btn-save-case");
+      isSavingCase = true;
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึก...";
+
+      const record = { id: docId, ...payload };
+      const idx = cases.findIndex(c => c.id === docId);
+      if (idx >= 0) cases[idx] = record;
+      else cases.unshift(record);
+      cases.sort((a,b) => (b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));
+      localStorage.setItem("bansithan_cases_v2", JSON.stringify(cases));
+      renderAll();
+
+      let synced = false;
+      if (isOnline && db) {
+        try {
+          await db.collection(COL_CASES).doc(docId).set(payload, { merge: true });
+          synced = true;
+        } catch (err) {
+          console.error("saveCase firestore error:", err);
+          upsertQueue(COL_CASES, docId, payload);
+        }
+      } else {
+        upsertQueue(COL_CASES, docId, payload);
+      }
+
+      isSavingCase = false;
+      btn.disabled = false;
+      resetForm();
+      showToast(synced ? `บันทึกเคส ${payload.code} สำเร็จ ✓` : `บันทึกในเครื่องแล้ว (รอซิงก์ ${payload.code})`, synced ? "bg-emerald-600" : "bg-amber-600");
     }
 
     function editCase(id) {
-      if (!requireAdmin()) return;
       const c = cases.find(x => x.id === id); if (!c) return;
-      document.getElementById("edit-id").value = c.id; document.getElementById("f-name").value = c.name || ""; document.getElementById("f-school").value = c.school || ""; document.getElementById("f-phone").value = c.phone || ""; document.getElementById("f-village").value = normalizeVillage(c.village); document.getElementById("f-zone").value = c.zone || ""; document.getElementById("f-grade").value = c.grade || ""; document.getElementById("f-status").value = c.status || "1"; document.getElementById("f-teacher").value = c.teacher || teachersList[0]; document.getElementById("f-lat").value = c.lat || ""; document.getElementById("f-lng").value = c.lng || ""; document.getElementById("f-note").value = c.note || "";
+      document.getElementById("edit-id").value = c.id;
+      document.getElementById("edit-code").value = c.code || "";
+      document.getElementById("case-form-title").textContent = `แก้ไขข้อมูลนักเรียน (${c.code || ""})`;
+      document.getElementById("btn-save-case").textContent = "💾 อัปเดตข้อมูลเคส";
+      document.getElementById("f-name").value = c.name || "";
+      document.getElementById("f-school").value = c.school || "";
+      document.getElementById("f-phone").value = c.phone || "";
+      document.getElementById("f-village").value = normalizeVillage(c.village);
+      document.getElementById("f-zone").value = c.zone || "";
+      document.getElementById("f-grade").value = c.grade || "";
+      document.getElementById("f-status").value = c.status || "1";
+      document.getElementById("f-teacher").value = c.teacher || teachersList[0];
+      document.getElementById("f-lat").value = c.lat || "";
+      document.getElementById("f-lng").value = c.lng || "";
+      document.getElementById("f-note").value = c.note || "";
       switchTab("cases");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    async function deleteCase(id) { if (!requireAdmin() || !confirm("ยืนยันลบเคสนี้?")) return; if (isOnline && db) await db.collection(COL_CASES).doc(id).delete(); else { cases = cases.filter(c => c.id !== id); localStorage.setItem("bansithan_cases_v2", JSON.stringify(cases)); renderAll(); } }
-    function resetForm() { document.getElementById("case-form").reset(); document.getElementById("edit-id").value = ""; }
-    function getGPS() { navigator.geolocation?.getCurrentPosition(p => { document.getElementById("f-lat").value = p.coords.latitude.toFixed(6); document.getElementById("f-lng").value = p.coords.longitude.toFixed(6); }); }
-    function getAttGPS() { navigator.geolocation?.getCurrentPosition(p => { document.getElementById("att-lat").value = p.coords.latitude.toFixed(6); document.getElementById("att-lng").value = p.coords.longitude.toFixed(6); }); }
+
+    async function deleteCase(id) {
+      if (!requireAdmin() || !confirm("ยืนยันลบเคสนี้?")) return;
+      cases = cases.filter(c => c.id !== id);
+      localStorage.setItem("bansithan_cases_v2", JSON.stringify(cases));
+      syncQueue = syncQueue.filter(j => !(j.col === COL_CASES && j.docId === id));
+      saveQueue();
+      renderAll();
+      try { if (isOnline && db) await db.collection(COL_CASES).doc(id).delete(); } catch {}
+    }
+
+    function resetForm() {
+      document.getElementById("case-form").reset();
+      document.getElementById("edit-id").value = "";
+      document.getElementById("edit-code").value = "";
+      document.getElementById("case-form-title").textContent = "เพิ่มข้อมูลนักเรียน";
+      document.getElementById("btn-save-case").textContent = "💾 บันทึกข้อมูลเคส";
+    }
+
+    function getGPS() {
+      if (!navigator.geolocation) return showToast("อุปกรณ์ไม่รองรับ GPS", "bg-rose-600");
+      navigator.geolocation.getCurrentPosition(
+        p => { document.getElementById("f-lat").value = p.coords.latitude.toFixed(6); document.getElementById("f-lng").value = p.coords.longitude.toFixed(6); showToast("ดึงพิกัดสำเร็จ ✓", "bg-sky-600"); },
+        () => showToast("ดึงพิกัดไม่สำเร็จ กรุณาอนุญาต GPS", "bg-amber-600")
+      );
+    }
+    function getAttGPS() {
+      if (!navigator.geolocation) return showToast("อุปกรณ์ไม่รองรับ GPS", "bg-rose-600");
+      navigator.geolocation.getCurrentPosition(
+        p => { document.getElementById("att-lat").value = p.coords.latitude.toFixed(6); document.getElementById("att-lng").value = p.coords.longitude.toFixed(6); showToast("ดึงพิกัดสำเร็จ ✓", "bg-sky-600"); },
+        () => showToast("ดึงพิกัดไม่สำเร็จ กรุณาอนุญาต GPS", "bg-amber-600")
+      );
+    }
 
     async function saveAttendance(e) {
       e.preventDefault();
       const now = new Date();
       const rec = { teacher: document.getElementById("att-teacher").value, type: document.getElementById("att-type").value, area: normalizeVillage(document.getElementById("att-area").value), lat: document.getElementById("att-lat").value.trim(), lng: document.getElementById("att-lng").value.trim(), note: document.getElementById("att-note").value.trim(), timeText: now.toLocaleString("th-TH"), dateKey: now.toISOString().slice(0, 10), timestamp: Date.now() };
-      const id = "att_" + Date.now();
-      if (isOnline && db) await db.collection(COL_ATT).doc(id).set(rec);
-      else { attendanceLogs.unshift({ id, ...rec }); localStorage.setItem("bansithan_attendance_v1", JSON.stringify(attendanceLogs)); syncQueue.push({ col: COL_ATT, docId: id, data: rec }); localStorage.setItem("bansithan_sync_queue_v1", JSON.stringify(syncQueue)); renderAttendance(); renderDirectorReport(); }
-      document.getElementById("att-note").value = ""; showToast("เช็กอิน GPS สำเร็จ ✓", "bg-emerald-600");
+      const id = "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      attendanceLogs.unshift({ id, ...rec });
+      localStorage.setItem("bansithan_attendance_v1", JSON.stringify(attendanceLogs));
+      renderAttendance(); renderDirectorReport();
+      let synced = false;
+      if (isOnline && db) {
+        try { await db.collection(COL_ATT).doc(id).set(rec); synced = true; }
+        catch { upsertQueue(COL_ATT, id, rec); }
+      } else upsertQueue(COL_ATT, id, rec);
+      document.getElementById("att-note").value = "";
+      showToast(synced ? "เช็กอิน GPS สำเร็จ ✓" : "บันทึกในเครื่องแล้ว (รอซิงก์ GPS)", synced ? "bg-emerald-600" : "bg-amber-600");
     }
 
     function renderDirectorReport() {
@@ -756,7 +898,7 @@
       document.getElementById("dashboard-recent-body").innerHTML = cases.slice(0,10).map(c => `<tr class="border-b"><td class="p-3 font-mono text-xs">${escapeHtml(c.code)}</td><td class="p-3 font-semibold">${escapeHtml(c.name)}</td><td class="p-3">${escapeHtml(c.school)}</td><td class="p-3">${escapeHtml(normalizeVillage(c.village))}</td><td class="p-3 text-center font-bold">${escapeHtml(c.grade||"-")}</td><td class="p-3">${escapeHtml(c.status)}</td><td class="p-3">${escapeHtml(c.teacher)}</td></tr>`).join("");
       renderCases(); renderTeachers(); renderDirectorReport(); renderVillageView();
     }
-    function renderCases() { const q = (document.getElementById("search-input")?.value || "").toLowerCase(); document.getElementById("cases-table-body").innerHTML = cases.filter(c => `${c.code} ${c.name} ${c.village} ${c.zone} ${c.teacher}`.toLowerCase().includes(q)).map(c => `<tr class="border-b"><td class="p-2.5 font-mono text-xs">${escapeHtml(c.code)}</td><td class="p-2.5 font-semibold">${escapeHtml(c.name)} <span class="text-xs text-slate-500">(${escapeHtml(normalizeVillage(c.village))}${c.zone?` · ${escapeHtml(c.zone)}`:""})</span></td><td class="p-2.5 text-center font-bold">${escapeHtml(c.grade||"-")}</td><td class="p-2.5">${escapeHtml(c.status)}</td><td class="p-2.5 text-center space-x-1"><button onclick="editCase('${c.id}')" class="bg-amber-100 px-2 py-1 rounded text-xs">แก้</button><button onclick="deleteCase('${c.id}')" class="bg-rose-100 px-2 py-1 rounded text-xs">ลบ</button></td></tr>`).join(""); }
+    function renderCases() { const q = (document.getElementById("search-input")?.value || "").toLowerCase(); document.getElementById("cases-table-body").innerHTML = cases.filter(c => `${c.code} ${c.name} ${c.village} ${c.zone} ${c.teacher}`.toLowerCase().includes(q)).map(c => `<tr class="border-b"><td class="p-2.5 font-mono text-xs">${escapeHtml(c.code)}</td><td class="p-2.5 font-semibold">${escapeHtml(c.name)} <span class="text-xs text-slate-500">(${escapeHtml(normalizeVillage(c.village))}${c.zone?` · ${escapeHtml(c.zone)}`:""})</span></td><td class="p-2.5 text-center font-bold">${escapeHtml(c.grade||"-")}</td><td class="p-2.5">${escapeHtml(c.status)}</td><td class="p-2.5 text-center space-x-1"><button type="button" onclick="editCase('${c.id}')" class="bg-amber-100 px-2 py-1 rounded text-xs">แก้</button><button type="button" onclick="deleteCase('${c.id}')" class="bg-rose-100 px-2 py-1 rounded text-xs">ลบ</button></td></tr>`).join(""); }
     function renderTeachers() { const m = {}; cases.forEach(c => { const s = m[c.teacher||"ไม่ระบุ"] ||= {t:0,A:0,B:0,C:0,e:0}; s.t++; if(c.grade==="A")s.A++; if(c.grade==="B")s.B++; if(c.grade==="C")s.C++; if(c.status==="3")s.e++; }); document.getElementById("teachers-table-body").innerHTML = Object.entries(m).map(([k,s]) => `<tr class="border-b"><td class="p-3">${escapeHtml(k)}</td><td class="p-3 text-center font-bold">${s.t}</td><td class="p-3 text-center">${s.A}</td><td class="p-3 text-center">${s.B}</td><td class="p-3 text-center">${s.C}</td><td class="p-3 text-center">${s.e}</td></tr>`).join(""); }
     function renderAttendance() { document.getElementById("attendance-table-body").innerHTML = attendanceLogs.slice(0,40).map(r => `<tr class="border-b"><td class="p-2.5 text-xs">${escapeHtml(r.timeText)}</td><td class="p-2.5 font-semibold">${escapeHtml(r.teacher)}</td><td class="p-2.5">${escapeHtml(r.type)}</td><td class="p-2.5 text-xs">${escapeHtml(r.area)}</td></tr>`).join(""); }
     function exportCSV() { downloadBlob("\ufeff" + [["รหัส","ชื่อ","หมู่บ้าน","โซน","เกรด","สถานะ","ครู"], ...cases.map(c=>[c.code,c.name,c.village,c.zone,c.grade,c.status,c.teacher])].map(r=>r.map(v=>`"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n"), "cases.csv", "text/csv;charset=utf-8"); }
