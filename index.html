@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบรับสมัครนักเรียนพิเศษ &amp; แผนที่แยกเฉพาะ 5 หมู่บ้าน (PRO)</title>
+  <title>ระบบรับสมัครนักเรียนพิเศษ &amp; แผนที่แยกเฉพาะหมู่บ้าน (PRO)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -31,9 +31,9 @@
     <div class="max-w-7xl mx-auto px-4 py-4">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h1 class="text-xl md:text-2xl font-bold">ระบบรับสมัครนักเรียนพิเศษ &amp; แผนที่แยกเฉพาะ 5 หมู่บ้าน (PRO)</h1>
+          <h1 class="text-xl md:text-2xl font-bold">ระบบรับสมัครนักเรียนพิเศษ &amp; แผนที่แยกเฉพาะหมู่บ้าน (PRO)</h1>
           <div class="flex flex-wrap items-center gap-2 mt-1.5">
-            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-0.5 rounded-full">PRO v3.9</span>
+            <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-0.5 rounded-full">PRO v4.0</span>
             <span id="sync-badge" class="bg-slate-600/80 text-white text-xs font-semibold px-3 py-0.5 rounded-full">กำลังเชื่อมต่อ...</span>
             <button type="button" onclick="flushSyncQueue(true)" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-0.5 rounded-full">🔄 ซิงก์คิว</button>
             <button type="button" onclick="toggleAdminPin()" id="pin-badge" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-0.5 rounded-full">🔒 โหมดทั่วไป</button>
@@ -74,7 +74,10 @@
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3 no-print">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
-            <div class="text-xs font-bold text-slate-500 mb-1.5">เลือกหมู่บ้าน (แสดงและพิมพ์เฉพาะหมู่บ้านที่เลือกเท่านั้น ไม่ปนหมู่บ้านอื่น):</div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="text-xs font-bold text-slate-500">เลือกหมู่บ้าน (แสดงและพิมพ์เฉพาะหมู่บ้านที่เลือกเท่านั้น ไม่ปนหมู่บ้านอื่น):</span>
+              <button type="button" onclick="addNewVillage()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg shadow">+ เพิ่มหมู่บ้าน</button>
+            </div>
             <div id="village-selector-bar" class="flex flex-wrap gap-2"></div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -178,7 +181,7 @@
         <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-blue-700"><div class="text-sm font-semibold text-slate-600">1. คัดกรองข้อมูล</div><div id="stat-total" class="text-4xl font-bold mt-2">0</div></div>
         <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-amber-500"><div class="text-sm font-semibold text-slate-600">2. คัดเกรดแล้ว</div><div id="stat-graded" class="text-4xl font-bold text-amber-600 mt-2">0</div><div id="stat-grades-detail" class="text-xs text-slate-600 mt-1"></div></div>
         <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-emerald-600"><div class="text-sm font-semibold text-slate-600">3. สมัครแล้ว</div><div id="stat-enrolled" class="text-4xl font-bold text-emerald-700 mt-2">0</div></div>
-        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-indigo-600"><div class="text-sm font-semibold text-slate-600">แยก 5 หมู่บ้าน</div><div id="stat-villages" class="text-xs font-bold mt-3 leading-relaxed"></div><div id="stat-queue" class="text-xs text-amber-700 mt-1">คิวรอซิงก์: 0</div></div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-indigo-600"><div id="stat-villages-title" class="text-sm font-semibold text-slate-600">แยกหมู่บ้าน</div><div id="stat-villages" class="text-xs font-bold mt-3 leading-relaxed"></div><div id="stat-queue" class="text-xs text-amber-700 mt-1">คิวรอซิงก์: 0</div></div>
       </div>
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
         <h2 class="text-lg font-bold mb-3">เคสล่าสุดในระบบ</h2>
@@ -194,9 +197,8 @@
       <div class="flex flex-wrap items-center justify-between gap-2 no-print bg-white p-3.5 rounded-xl border border-slate-200">
         <div class="flex gap-2">
           <select id="dir-scope" onchange="renderDirectorReport()" class="border rounded-lg px-3 py-1.5 text-sm bg-white font-semibold"><option value="today">เฉพาะวันนี้</option><option value="all">สะสมทั้งหมด</option></select>
-          <select id="dir-village" onchange="renderDirectorReport()" class="border rounded-lg px-3 py-1.5 text-sm bg-white">
-            <option value="ALL">ทุกหมู่บ้าน</option><option value="บ้านสีถาน">บ้านสีถาน</option><option value="บ้านโคกศรี">บ้านโคกศรี</option>
-            <option value="บ้านดอนหวาย">บ้านดอนหวาย</option><option value="บ้านโนนเมือง">บ้านโนนเมือง</option><option value="บ้านแวง">บ้านแวง</option>
+          <select id="dir-village" onchange="renderDirectorReport()" class="border rounded-lg px-3 py-1.5 text-sm bg-white village-select-all">
+            <option value="ALL">ทุกหมู่บ้าน</option>
           </select>
         </div>
         <div class="flex gap-2">
@@ -216,7 +218,7 @@
           <div class="p-3 rounded-xl bg-indigo-50 border"><div class="text-xs">เช็กอิน GPS</div><div id="dir-att" class="text-2xl font-bold text-indigo-800">0</div></div>
           <div class="p-3 rounded-xl bg-slate-100 border"><div class="text-xs">หมุดรอสำรวจ</div><div id="dir-pins" class="text-2xl font-bold">0</div></div>
         </div>
-        <div id="dir-villages-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
+        <div id="dir-villages-grid" class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs"></div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse border border-slate-300">
             <thead><tr class="bg-slate-800 text-white"><th class="p-2 border">ชื่อคุณครู</th><th class="p-2 border text-center">เคส</th><th class="p-2 border text-center">A</th><th class="p-2 border text-center">B</th><th class="p-2 border text-center">C</th><th class="p-2 border text-center">สมัคร</th><th class="p-2 border text-center">GPS</th><th class="p-2 border">ความเคลื่อนไหวล่าสุด</th></tr></thead>
@@ -246,7 +248,7 @@
             <div><label class="text-xs font-semibold">เบอร์โทร</label><input type="text" id="f-phone" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-xs font-semibold">หมู่บ้าน</label><select id="f-village" class="w-full border rounded-lg px-3 py-2 text-sm bg-white"><option value="บ้านสีถาน">บ้านสีถาน</option><option value="บ้านโคกศรี">บ้านโคกศรี</option><option value="บ้านดอนหวาย">บ้านดอนหวาย</option><option value="บ้านโนนเมือง">บ้านโนนเมือง</option><option value="บ้านแวง">บ้านแวง</option></select></div>
+            <div><label class="text-xs font-semibold">หมู่บ้าน</label><select id="f-village" class="w-full border rounded-lg px-3 py-2 text-sm bg-white village-select"></select></div>
             <div><label class="text-xs font-semibold">โซน / ซอย</label><input type="text" id="f-zone" placeholder="เช่น โซน 1 ซอย 2" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
           </div>
           <div class="grid grid-cols-2 gap-2">
@@ -307,7 +309,7 @@
           </div>
           <div class="grid grid-cols-2 gap-2">
             <select id="att-type" class="border rounded-lg px-3 py-2 text-sm bg-white"><option value="เช็กอินเข้าพื้นที่">เช็กอินเข้าพื้นที่</option><option value="เช็กเอาต์ออกพื้นที่">เช็กเอาต์ออกพื้นที่</option></select>
-            <select id="att-area" class="border rounded-lg px-3 py-2 text-sm bg-white"><option value="บ้านสีถาน">บ้านสีถาน</option><option value="บ้านโคกศรี">บ้านโคกศรี</option><option value="บ้านดอนหวาย">บ้านดอนหวาย</option><option value="บ้านโนนเมือง">บ้านโนนเมือง</option><option value="บ้านแวง">บ้านแวง</option></select>
+            <select id="att-area" class="border rounded-lg px-3 py-2 text-sm bg-white village-select"></select>
           </div>
           <div class="grid grid-cols-2 gap-2"><input type="text" id="att-lat" placeholder="Lat" class="text-xs border rounded px-2 py-1.5" /><input type="text" id="att-lng" placeholder="Lng" class="text-xs border rounded px-2 py-1.5" /></div>
           <button type="button" onclick="getAttGPS()" class="w-full bg-sky-600 text-white text-xs font-semibold py-2 rounded-lg">📍 ดึงพิกัด GPS</button>
@@ -348,17 +350,70 @@
       { name: "บ้านโคกศรี", center: [16.311069, 103.685149], zoom: 16, radius: 600 },
       { name: "บ้านดอนหวาย", center: [16.251872, 103.662942], zoom: 16, radius: 600 },
       { name: "บ้านโนนเมือง", center: [16.260434, 103.637773], zoom: 16, radius: 600 },
-      { name: "บ้านแวง", center: [16.225453, 103.662570], zoom: 16, radius: 600 }
+      { name: "บ้านแวง", center: [16.225453, 103.662570], zoom: 16, radius: 600 },
+      { name: "บ้านคำพอุง", center: [16.308200, 103.758600], zoom: 16, radius: 600 }
     ];
     let villages = JSON.parse(localStorage.getItem("bansithan_villages_v2") || "null") || DEFAULT_VILLAGES.map(v => ({ ...v, center: [...v.center] }));
+    // Ensure บ้านคำพอุง is always present even for returning browsers with older localStorage
+    if (!villages.some(v => v.name === "บ้านคำพอุง")) {
+      villages.push({ name: "บ้านคำพอุง", center: [16.308200, 103.758600], zoom: 16, radius: 600 });
+      localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages));
+    }
+
     const normalizeVillage = v => {
       const s = String(v || "").trim();
       if (s === "บ้านศรีฐาน" || s === "สีถาน") return "บ้านสีถาน";
       if (s === "บ้านโคกสี" || s === "โคกศรี") return "บ้านโคกศรี";
       if (s === "บ้านดอนเมือง" || s === "โนนเมือง") return "บ้านโนนเมือง";
       if (s === "บึงแวง" || s === "แวง") return "บ้านแวง";
+      if (s === "บ้านคำพะอุง" || s === "บ้านคำผุง" || s === "คำพอุง") return "บ้านคำพอุง";
       return s || "บ้านสีถาน";
     };
+
+    function populateVillageDropdowns() {
+      document.querySelectorAll(".village-select").forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = villages.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)}</option>`).join("");
+        if (prev && villages.some(v => v.name === prev)) sel.value = prev;
+      });
+      document.querySelectorAll(".village-select-all").forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = `<option value="ALL">ทุกหมู่บ้าน</option>` + villages.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)}</option>`).join("");
+        if (prev && (prev === "ALL" || villages.some(v => v.name === prev))) sel.value = prev;
+      });
+      const vTitle = document.getElementById("stat-villages-title");
+      if (vTitle) vTitle.textContent = `แยก ${villages.length} หมู่บ้าน`;
+    }
+
+    async function persistVillages() {
+      localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages));
+      populateVillageDropdowns();
+      renderAll();
+      if (isOnline && db) {
+        try {
+          await db.collection("bansithan_meta").doc("villages").set({ list: villages, updatedAt: Date.now() }, { merge: true });
+        } catch (err) {
+          console.error("Firestore villages sync error:", err);
+          showToast("บันทึกในเครื่องแล้ว แต่ซิงก์รายชื่อหมู่บ้านขึ้น Firestore ไม่สำเร็จ", "bg-amber-600");
+        }
+      }
+    }
+
+    async function addNewVillage() {
+      const rawName = prompt("กรอกชื่อหมู่บ้านที่ต้องการเพิ่ม (เช่น บ้านหนองใหญ่):", "");
+      if (rawName === null) return;
+      const name = normalizeVillage(rawName);
+      if (!name) return showToast("กรุณากรอกชื่อหมู่บ้านครับ", "bg-amber-600");
+      if (villages.some(v => v.name === name)) {
+        selectVillageMap(name);
+        return showToast(`มี "${name}" อยู่ในระบบแล้วครับ`, "bg-amber-600");
+      }
+      const center = vMap ? [+vMap.getCenter().lat.toFixed(6), +vMap.getCenter().lng.toFixed(6)] : [16.251644, 103.679654];
+      villages.push({ name, center, zoom: 16, radius: 600 });
+      await persistVillages();
+      selectVillageMap(name);
+      showToast(`เพิ่ม "${name}" แล้ว ✓ (เลื่อนแผนที่แล้วกด "ตั้งจุดศูนย์กลาง" ได้เลย)`, "bg-emerald-600");
+    }
 
     const DEFAULT_TEACHERS = [
       "ณิชชานันท์ กมลตรี (teacher03)",
@@ -497,7 +552,7 @@
       const start = new Date(2026, 11, 20);
       document.getElementById("calendar-grid").innerHTML = Array.from({ length: 27 }, (_, i) => {
         const d = new Date(start); d.setDate(start.getDate() + i);
-        return `<div class="p-3 rounded-xl border ${i === 26 ? "bg-emerald-50 border-emerald-500" : "bg-slate-50 border-slate-200"}"><div class="text-xs font-bold text-slate-500">วันที่ ${i + 1}</div><div class="text-sm font-bold">${d.toLocaleDateString("th-TH")}</div><div class="text-xs mt-1">${i === 26 ? "🎉 เปิดเรียนพิเศษ" : "ลงพื้นที่ 5 หมู่บ้าน"}</div></div>`;
+        return `<div class="p-3 rounded-xl border ${i === 26 ? "bg-emerald-50 border-emerald-500" : "bg-slate-50 border-slate-200"}"><div class="text-xs font-bold text-slate-500">วันที่ ${i + 1}</div><div class="text-sm font-bold">${d.toLocaleDateString("th-TH")}</div><div class="text-xs mt-1">${i === 26 ? "🎉 เปิดเรียนพิเศษ" : "ลงพื้นที่สำรวจ"}</div></div>`;
       }).join("");
     })();
 
@@ -608,10 +663,15 @@
         });
 
         db.collection("bansithan_meta").doc("villages").onSnapshot(doc => {
-          if (doc.exists && Array.isArray(doc.data().list)) {
-            villages = doc.data().list;
+          if (doc.exists && Array.isArray(doc.data().list) && doc.data().list.length) {
+            const incoming = doc.data().list;
+            if (!incoming.some(v => v.name === "บ้านคำพอุง")) {
+              incoming.push({ name: "บ้านคำพอุง", center: [16.308200, 103.758600], zoom: 16, radius: 600 });
+            }
+            villages = incoming;
             localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages));
-            renderVillageView();
+            populateVillageDropdowns();
+            renderAll();
           }
         });
 
@@ -801,26 +861,24 @@
       renderVillageView();
     }
     function updateRadiusPreview(val) { document.getElementById("radius-label").textContent = `${val} ม.`; const v = villages.find(x => x.name === activeVillageName); if (v) v.radius = Number(val); renderVillageView(false); }
-    async function saveVillageRadius(val) { const v = villages.find(x => x.name === activeVillageName); if (!v) return; v.radius = Number(val); localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages)); if (isOnline && db) { try { await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true }); } catch {} } applyVillageBounds(v); }
+    async function saveVillageRadius(val) { const v = villages.find(x => x.name === activeVillageName); if (!v) return; v.radius = Number(val); await persistVillages(); applyVillageBounds(v); }
     async function setCurrentVillageCenter() {
       if (!requireAdmin() || !vMap) return;
       const c = vMap.getCenter();
       villages = villages.map(v => v.name === activeVillageName ? { ...v, center: [+c.lat.toFixed(6), +c.lng.toFixed(6)] } : v);
-      localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages));
-      if (isOnline && db) { try { await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true }); } catch {} }
+      await persistVillages();
       applyVillageBounds(villages.find(x => x.name === activeVillageName)); renderVillageView();
       showToast(`ตั้งจุดศูนย์กลาง ${activeVillageName} แล้ว ✓`, "bg-indigo-600");
     }
     async function resetVillagesToPreset() {
       if (!requireAdmin()) return;
-      if (!confirm("ยืนยันรีเซ็ตพิกัดทั้ง 5 หมู่บ้านตามค่ามาตรฐานล่าสุด?")) return;
+      if (!confirm("ยืนยันรีเซ็ตพิกัดทั้ง 6 หมู่บ้านตามค่ามาตรฐานล่าสุด?")) return;
       villages = DEFAULT_VILLAGES.map(v => ({ ...v, center: [...v.center] }));
-      localStorage.setItem("bansithan_villages_v2", JSON.stringify(villages));
-      if (isOnline && db) { try { await db.collection("bansithan_meta").doc("villages").set({ list: villages }, { merge: true }); } catch {} }
+      await persistVillages();
       const vInfo = villages.find(x => x.name === activeVillageName) || villages[0];
       if (vMap) { vMap.setView(vInfo.center, vInfo.zoom || 16); applyVillageBounds(vInfo); vMap.invalidateSize(); }
       renderVillageView();
-      showToast("รีเซ็ตพิกัดทั้ง 5 หมู่บ้านตามค่ามาตรฐานแล้ว ✓", "bg-emerald-600");
+      showToast("รีเซ็ตพิกัดทั้ง 6 หมู่บ้านตามค่ามาตรฐานแล้ว ✓", "bg-emerald-600");
     }
 
     function getVillageItems(name) {
@@ -1114,7 +1172,10 @@
           } else {
             if (Array.isArray(d.cases)) cases = mergeById(cases, d.cases);
             if (Array.isArray(d.villagePins)) villagePins = mergeById(villagePins, d.villagePins);
-            if (Array.isArray(d.villages) && d.villages.length) villages = d.villages;
+            if (Array.isArray(d.villages) && d.villages.length) {
+              villages = d.villages;
+              populateVillageDropdowns();
+            }
             if (Array.isArray(d.teachers) && d.teachers.length) {
               const incomingTeachers = d.teachers.map(t => typeof t === "string" ? t : `${t.name}${t.id ? ` (${t.id})` : ""}`);
               teachersList = [...new Set([...teachersList, ...incomingTeachers])];
@@ -1137,6 +1198,7 @@
     function downloadSlipDoc() { downloadBlob("\ufeff" + document.getElementById("slip-content").outerHTML, "slip.doc", "application/msword"); }
     function downloadBlob(c, n, t) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([c], {type:t})); a.download = n; a.click(); }
 
+    populateVillageDropdowns();
     populateTeachers();
     updateTabStyles("villages");
     initVillageMap();
